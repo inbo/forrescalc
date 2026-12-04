@@ -9,12 +9,16 @@
 #'
 #' @return Dataframe with columns `plot_id`, `plottype`, `forest_reserve`,
 #' `period`, `year` of dendrometric survey and information on
-#' (1) whether there has been a dendro, deadwood, regeneration and/or
-#' vegetation survey and (2) whether the data have been processed or not.
+#' (1) whether there has been a dendro, deadwood (whether or not using line
+#' intersect sampling), regeneration and/or
+#' vegetation survey, (2) whether the data have been processed or not and (3)
+#' thresholds.
+#' If no information on survey or data processing is recorded in the `Fieldmap`
+#' database, it is regarded as not carried out.
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' load_plotinfo(path_to_fieldmapdb)
@@ -49,11 +53,26 @@ load_plotinfo <-
       pd.Date_Dendro_%1$deSet AS date_dendro,
       pd.Survey_Trees_YN AS survey_trees,
       pd.Survey_Deadwood_YN AS survey_deadw,
+      pd.LineIntersect AS survey_lis,
       pd.Survey_Vegetation_YN AS survey_veg,
       pd.Survey_Regeneration_YN AS survey_reg,
       pd.GameImpactVegObserved AS game_impact_veg,
       pd.GameImpactRegObserved AS game_impact_reg,
-      pd.DataProcessed_YN AS data_processed
+      pd.DataProcessed_YN AS data_processed,
+      pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
+      pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3_alive,
+      pd.TresHoldDBH_Trees_A3_dead AS dbh_min_a3_dead,
+      pd.TresHoldDBH_Trees_A4_alive AS dbh_min_a4_alive,
+      pd.TresHoldDBH_Trees_A4_dead AS dbh_min_a4_dead,
+      pd.TresHoldDBH_Trees_CoreArea_alive AS dbh_min_core_area,
+      pd.TresHoldDBH_Trees_CoreArea_dead AS dbh_min_core_area_dead,
+      pd.TresHoldDiam_Deadwood_A4 AS diam_min_a4_logs,
+      pd.TresHoldDiam_Deadwood_CoreArea AS diam_min_core_area_logs,
+      pd.TresHoldDBH_LineIntersect AS diam_min_lis,
+      pd.Length_LineIntersect AS length_transect_lis,
+      pd.LengthCoreArea_m AS length_core_area_m,
+      pd.WidthCoreArea_m AS width_core_area_m,
+      pd.Area_ha AS core_area_ha
     FROM (Plots
       INNER JOIN PlotDetails_%1$deSet pd ON Plots.ID = pd.IDPlots)
       INNER JOIN qPlotType ON Plots.Plottype = qPlotType.ID %3$s;"
@@ -69,11 +88,26 @@ load_plotinfo <-
         pd.Date_Dendro_1986 AS date_dendro,
         pd.Survey_Trees_YN AS survey_trees,
         pd.Survey_Deadwood_YN AS survey_deadw,
+        pd.LineIntersect AS survey_lis,
         pd.Survey_Vegetation_YN AS survey_veg,
         pd.Survey_Regeneration_YN AS survey_reg,
         pd.GameImpactVegObserved AS game_impact_veg,
         pd.GameImpactRegObserved AS game_impact_reg,
-        pd.DataProcessed_YN AS data_processed
+        pd.DataProcessed_YN AS data_processed,
+        pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
+        pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3_alive,
+        pd.TresHoldDBH_Trees_A3_dead AS dbh_min_a3_dead,
+        pd.TresHoldDBH_Trees_A4_alive AS dbh_min_a4_alive,
+        pd.TresHoldDBH_Trees_A4_dead AS dbh_min_a4_dead,
+        pd.TresHoldDBH_Trees_CoreArea_alive AS dbh_min_core_area,
+        pd.TresHoldDBH_Trees_CoreArea_dead AS dbh_min_core_area_dead,
+        pd.TresHoldDiam_Deadwood_A4 AS diam_min_a4_logs,
+        pd.TresHoldDiam_Deadwood_CoreArea AS diam_min_core_area_logs,
+        pd.TresHoldDBH_LineIntersect AS diam_min_lis,
+        pd.Length_LineIntersect AS length_transect_lis,
+        pd.LengthCoreArea_m AS length_core_area_m,
+        pd.WidthCoreArea_m AS width_core_area_m,
+        pd.Area_ha AS core_area_ha
       FROM (Plots
         INNER JOIN PlotDetails_1986 pd ON Plots.ID = pd.IDPlots)
         INNER JOIN qPlotType ON Plots.Plottype = qPlotType.ID  %1$s;",
@@ -104,6 +138,7 @@ load_plotinfo <-
     mutate(
       survey_trees = (.data$survey_trees == 10 & !is.na(.data$survey_trees)),
       survey_deadw = (.data$survey_deadw == 10 & !is.na(.data$survey_deadw)),
+      survey_lis = (.data$survey_lis == 10 & !is.na(.data$survey_lis)),
       survey_veg = (.data$survey_veg == 10 & !is.na(.data$survey_veg)),
       survey_reg = (.data$survey_reg == 10 & !is.na(.data$survey_reg)),
       game_impact_veg = (.data$game_impact_veg == 10
@@ -128,7 +163,7 @@ load_plotinfo <-
       year_dendro =
         as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5))
     ) %>%
-    select(-"min_period", -"date_dendro")
+    select(-"min_period")
 
   attr(plotinfo, "database") <- sub("^.*\\/(.*)\\/.*\\.\\w*$", "\\1", database)
   attr(plotinfo, "forrescalc") <-
