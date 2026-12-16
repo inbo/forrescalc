@@ -206,10 +206,11 @@ check_trees_evolution <- function(database, forest_reserve = "all") {
           "x_m", "y_m", "dbh_mm",
           "height_m"
         ),
-      measure_vars =
-        c("species", "alive_dead", "decay_stage", "ind_sht_cop",
-          "x_m", "y_m", "dbh_mm",
-          "height_m")
+      measure_vars = c(
+        "species", "alive_dead", "decay_stage", "ind_sht_cop",
+        "x_m", "y_m", "dbh_mm",
+        "height_m"
+      )
     ) %>%
     mutate(
       location_shift = sqrt(.data$x_m_diff ^ 2 + .data$y_m_diff ^ 2)
@@ -231,18 +232,21 @@ check_trees_evolution <- function(database, forest_reserve = "all") {
     mutate(
       period_end = as.numeric(str_split_i(.data$period_diff, "_", 2)),
       field_species = ifelse(.data$species_diff != 0, "shifter", NA),
-      field_alive_dead = ifelse(.data$alive_dead_diff == -1 &
-                                  # coppice can be both: dead & alive
-                                  # (noted on shoot level)
-                                  .data$ind_sht_cop == 10 &
-                                  .data$ind_sht_cop_diff == 0,
-                                "zombie", NA),
+      field_alive_dead = ifelse(
+        .data$alive_dead_diff == -1 &
+          # coppice can be both: dead & alive
+          # (noted on shoot level)
+          .data$ind_sht_cop == 10 &
+          .data$ind_sht_cop_diff == 0,
+        "zombie", NA
+      ),
       field_decay_stage =
         ifelse(
           !(.data$decay_stage_diff >= 0 & .data$decay_stage_diff <= 5) &
-              .data$alive_dead_diff == 0 |
-            .data$alive_dead_diff == 1 & !(.data$decay_stage_diff < 0 &
-                .data$decay_stage_diff >= -6),
+            .data$alive_dead_diff == 0 |
+            .data$alive_dead_diff == 1 & !(
+              .data$decay_stage_diff < 0 & .data$decay_stage_diff >= -6
+            ),
           "wrong shift",
           NA
         ),
@@ -251,7 +255,8 @@ check_trees_evolution <- function(database, forest_reserve = "all") {
           (.data$location_shift > 2 & .data$period_end >= 3) |
             (.data$location_shift > 3 & .data$period_end < 3),
           "walker",
-          NA)
+          NA
+        )
     ) %>%
     left_join(
       trees_diff %>%

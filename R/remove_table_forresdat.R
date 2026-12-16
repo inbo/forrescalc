@@ -32,8 +32,10 @@
 #' )
 #' }
 #'
-remove_table_forresdat <-
-  function(tables, repo_path, push = FALSE, branch = "develop") {
+remove_table_forresdat <- function(
+  tables, repo_path, push = FALSE, branch = "develop"
+) {
+
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(

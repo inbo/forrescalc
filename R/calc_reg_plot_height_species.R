@@ -47,7 +47,9 @@ calc_reg_plot_height_species <- function(data_regeneration) {
         sum(.data$approx_nr_regeneration) / unique(.data$plotarea_ha),
       approx_rubbing_damage_perc = pmin(
         sum(.data$rubbing_damage_number, na.rm = TRUE) * 100 /
-          sum(.data$nr_tmp, na.rm = TRUE), 100),
+          sum(.data$nr_tmp, na.rm = TRUE),
+        100
+      ),
       not_na_rubbing = sum(!is.na(.data$rubbing_damage_number)),
       rubbing_damage_number = sum(.data$rubbing_damage_number, na.rm = TRUE),
       interval =

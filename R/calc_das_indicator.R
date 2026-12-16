@@ -119,12 +119,11 @@ calc_das_indicator <- function(data_dendro_calc, na_rm = FALSE) {
     ) %>%
     group_by(.data$forest_reserve) %>%
     mutate(
-      d_res =
-        (sum(.data$basal_area_m2_ha_2) / sum(.data$basal_area_m2_ha_1)) ^
-           (1 / (.data$year_2 - .data$year_1)) - 1,
+      d_res = (sum(.data$basal_area_m2_ha_2) / sum(.data$basal_area_m2_ha_1)) ^
+        (1 / (.data$year_2 - .data$year_1)) - 1,
       d_group =
         (.data$basal_area_proportion_2 / .data$basal_area_proportion_1) ^
-           (1 / (.data$year_2 - .data$year_1)) - 1
+        (1 / (.data$year_2 - .data$year_1)) - 1
     ) %>%
     ungroup()
 

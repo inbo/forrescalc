@@ -33,12 +33,12 @@
 #'
 #' file.remove("my-db.sqlite")
 #'
-from_forresdat_to_access <-
-  function(
-    tables, database, remove_tables = FALSE, plottype = NA,
-    join_plotinfo = TRUE,
-    git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
-  ) {
+from_forresdat_to_access <- function(
+  tables, database, remove_tables = FALSE, plottype = NA,
+  join_plotinfo = TRUE,
+  git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
+) {
+
   if (is.na(plottype)) {
     plottype <- "all"
   }

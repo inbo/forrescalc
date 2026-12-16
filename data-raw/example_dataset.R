@@ -8,39 +8,36 @@ path_to_fieldmap <- Sys.getenv("path_to_fieldmap")
 library(DBI)
 library(dplyr)
 
-query_table <-
-  function(
-    table, con = con_fm, id = "ID",
-    plot_id = "101, 11000, 21000, 141100, 204, 1005, 2006", top_x = 3
-  ) {
+query_table <- function(
+  table, con = con_fm, id = "ID",
+  plot_id = "101, 11000, 21000, 141100, 204, 1005, 2006", top_x = 3
+) {
   columns <- dbListFields(con, table)
   columns <- columns[!grepl("^FM", columns) & !grepl("^FieldStatus$", columns)]
-  filter_species <-
-    ifelse(
-      any(columns == "Species"),
-       "AND t1.Species IN (6, 7, 16, 26, 28, 87, 131, 161)",
-       ""
-    )
-  add_species <-
-    ifelse(
-      any(columns == "Species"),
-      "AND t2.Species = t1.Species",
-      ""
-    )
+  filter_species <- ifelse(
+    any(columns == "Species"),
+    "AND t1.Species IN (6, 7, 16, 26, 28, 87, 131, 161)",
+    ""
+  )
+  add_species <- ifelse(
+    any(columns == "Species"),
+    "AND t2.Species = t1.Species",
+    ""
+  )
   columns <- paste("t1.", columns, sep = "", collapse = ", ")
-  query <-
-    gsub("\\n", " ",
-         sprintf(
-           "SELECT %1$s FROM %2$s t1
-            WHERE t1.IDPlots IN (%6$s) %4$s
-            AND t1.%3$s IN (
-              SELECT DISTINCT TOP %7$s t2.%3$s FROM %2$s t2
-              WHERE t2.IDPlots = t1.IDPlots %5$s
-              ORDER BY t2.%3$s
-            );",
-           columns, table, id, filter_species, add_species, plot_id, top_x
-         )
+  query <- gsub(
+    "\\n", " ",
+    sprintf(
+      "SELECT %1$s FROM %2$s t1
+      WHERE t1.IDPlots IN (%6$s) %4$s
+      AND t1.%3$s IN (
+        SELECT DISTINCT TOP %7$s t2.%3$s FROM %2$s t2
+        WHERE t2.IDPlots = t1.IDPlots %5$s
+        ORDER BY t2.%3$s
+      );",
+      columns, table, id, filter_species, add_species, plot_id, top_x
     )
+  )
   result <- dbGetQuery(con, query)
   return(result)
 }
@@ -54,15 +51,15 @@ query_reltable <- function(table, con = con_fm, related_table, id = "ID") {
     related_table_plot <- related_table %>%
       filter(.data$IDPlots == plot_id)
     id_values <- paste(unique(related_table_plot$ID), collapse = ", ")
-    query <-
-      gsub("\\n", " ",
-           sprintf(
-             "SELECT %1$s FROM %2$s t1
-              WHERE t1.IDPlots IN (%5$s)
-              AND t1.%3$s IN (%4$s);",
-             columns, table, id, id_values, plot_id
-           )
+    query <- gsub(
+      "\\n", " ",
+      sprintf(
+        "SELECT %1$s FROM %2$s t1
+        WHERE t1.IDPlots IN (%5$s)
+        AND t1.%3$s IN (%4$s);",
+        columns, table, id, id_values, plot_id
       )
+    )
     if (length(result) == 1 && is.na(result)) {
       result <- dbGetQuery(con, query)
     } else {
@@ -78,11 +75,10 @@ query_reltable <- function(table, con = con_fm, related_table, id = "ID") {
 con_fm <-
   dbConnect(
     odbc::odbc(),
-    .connection_string =
-      paste0(
-        "Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=",
-        path_to_fieldmap
-      )
+    .connection_string = paste0(
+      "Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=",
+      path_to_fieldmap
+    )
   )
 
 deadwood <- query_table(table = "Deadwood")
@@ -380,4 +376,5 @@ height_models2 <- height_models1 %>%
       )
   )
 write.csv2(
-  height_models2, "inst/example/database/height_models.csv", row.names = FALSE)
+  height_models2, "inst/example/database/height_models.csv", row.names = FALSE
+)

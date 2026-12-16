@@ -257,10 +257,14 @@ calc_reg_plot <- function(data_regeneration) {
       # percentage rubbing
       approx_rubbing_damage_perc_established = pmin(
         .data$rubbing_damage_nr_established * 100 /
-          .data$approx_nr_established, 100),
+          .data$approx_nr_established,
+        100
+      ),
       approx_rubbing_damage_perc_seedlings = pmin(
         .data$rubbing_damage_nr_seedlings * 100 /
-          .data$approx_nr_seedlings, 100),
+          .data$approx_nr_seedlings,
+        100
+      ),
       mean_rubbing_damage_perc_established =
         .data$rubbing_damage_nr_established * 100 /
         .data$mean_number_established,

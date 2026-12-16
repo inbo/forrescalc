@@ -49,9 +49,9 @@
 #'
 #' @importFrom frictionless read_package
 #'
-read_forresdat <-
-  function(
-    git_ref_type = c("release", "branch", "commit"), git_reference = "latest") {
+read_forresdat <- function(
+  git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
+) {
 
   git_ref_type <- match.arg(git_ref_type)
   path_to_forresdat <-

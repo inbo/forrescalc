@@ -28,10 +28,9 @@
 #' @importFrom tools R_user_dir
 #' @importFrom utils download.file unzip
 #'
-download_forresdat <-
-  function(
-    git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
-  ) {
+download_forresdat <- function(
+  git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
+) {
 
   match.arg(git_ref_type)
 

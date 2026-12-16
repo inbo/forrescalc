@@ -142,7 +142,8 @@ check_data_shoots <- function(database, forest_reserve = "all") {
       field_ratio_dbh_height =
         ifelse(
           .data$ratio_dbh_height < 1.5 & .data$intact_snag == 11,
-          "stem too thin and high", NA),
+          "stem too thin and high", NA
+        ),
       field_ratio_dbh_height =
         ifelse(
           .data$ratio_dbh_height > 15 & .data$intact_snag == 11,
@@ -190,7 +191,8 @@ check_data_shoots <- function(database, forest_reserve = "all") {
         ),
       field_decay_stage_shoots =
         ifelse(
-          is.na(.data$decay_stage_shoots) & .data$alive_dead_shoots == 12, "missing",
+          is.na(.data$decay_stage_shoots) & .data$alive_dead_shoots == 12,
+          "missing",
           NA
         ),
       field_decay_stage_shoots =
@@ -205,19 +207,20 @@ check_data_shoots <- function(database, forest_reserve = "all") {
           .data$decay_stage_shoots %in% c(10, 11, 12, 13, 14, 15) &
             .data$alive_dead_shoots == 11 & !is.na(.data$decay_stage_shoots),
           "shoot alive",
-          .data$field_decay_stage_shoots),
-      field_decay_stage_shoots =
-        ifelse(
-          (.data$decay_stage_shoots == 16 | is.na(.data$decay_stage_shoots)) &
-            .data$alive_dead_shoots == 12 & is.na(.data$field_decay_stage_shoots),
-          "shoot not alive",
           .data$field_decay_stage_shoots
         ),
+      field_decay_stage_shoots = ifelse(
+        (.data$decay_stage_shoots == 16 | is.na(.data$decay_stage_shoots)) &
+          .data$alive_dead_shoots == 12 & is.na(.data$field_decay_stage_shoots),
+        "shoot not alive",
+        .data$field_decay_stage_shoots
+      ),
       field_iufro_hght =
         ifelse(
           is.na(.data$iufro_hght) & .data$alive_dead_shoots == 11 &
             !.data$period %in% c(0, 1),
-          "missing", NA),
+          "missing", NA
+        ),
       field_iufro_hght =
         ifelse(
           !.data$iufro_hght %in% c(10, 20, 30, 40) & !is.na(.data$iufro_hght),
@@ -240,7 +243,8 @@ check_data_shoots <- function(database, forest_reserve = "all") {
         ifelse(
           is.na(.data$iufro_vital) & .data$alive_dead_shoots == 11 &
             !.data$period %in% c(0, 1),
-          "missing", NA),
+          "missing", NA
+        ),
       field_iufro_vital =
         ifelse(
           !.data$iufro_vital %in% c(10, 20, 30, 40) & !is.na(.data$iufro_vital),
@@ -259,10 +263,11 @@ check_data_shoots <- function(database, forest_reserve = "all") {
             !is.na(.data$iufro_vital),
           "tree alive", .data$field_iufro_vital
         ),
-      field_iufro_socia =
-        ifelse(is.na(.data$iufro_socia) & .data$alive_dead_shoots == 11 &
+      field_iufro_socia = ifelse(
+        is.na(.data$iufro_socia) & .data$alive_dead_shoots == 11 &
           !.data$period %in% c(0, 1),
-        "missing", NA),
+        "missing", NA
+      ),
       field_iufro_socia =
         ifelse(
           !.data$iufro_socia %in% c(10, 20, 30, 40) & !is.na(.data$iufro_socia),

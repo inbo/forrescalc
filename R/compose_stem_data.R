@@ -40,24 +40,26 @@
 #' @importFrom dplyr %>% bind_rows filter inner_join mutate relocate select
 #' @importFrom assertthat has_name
 #'
-compose_stem_data <-
-  function(data_dendro, data_shoots, extra_variables = FALSE) {
+compose_stem_data <- function(
+  data_dendro, data_shoots, extra_variables = FALSE
+) {
+
   extra_vars <- c("iufro_hght", "iufro_vital", "iufro_socia",
                   "remark", "common_remark")
   extra_vars_shoots <- c("iufro_hght_shoots", "iufro_vital_shoots",
                          "iufro_socia_shoots",
                          "remark_shoots", "common_remark_shoots")
   if (extra_variables) {
-  assert_that(
-    has_name(data_dendro, extra_vars),
-    msg =
-      "data_dendro should contain extra variables as iufroclasses and (common_)remark" #nolint: line_length_linter
-  )
-  assert_that(
-    has_name(data_shoots, extra_vars_shoots),
-    msg =
-      "data_shoots should contain extra variables as iufroclasses and (common_)remark" #nolint: line_length_linter
-  )
+    assert_that(
+      has_name(data_dendro, extra_vars),
+      msg =
+        "data_dendro should contain extra variables as iufroclasses and (common_)remark" #nolint: line_length_linter
+    )
+    assert_that(
+      has_name(data_shoots, extra_vars_shoots),
+      msg =
+        "data_shoots should contain extra variables as iufroclasses and (common_)remark" #nolint: line_length_linter
+    )
   } else {
     if (has_name(data_dendro, extra_vars)) {
       data_dendro <- data_dendro %>% select(-all_of(extra_vars))

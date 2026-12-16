@@ -48,11 +48,11 @@
 #' )
 #' }
 #'
-from_access_to_forresdat <-
-  function(
-    database, tables, repo_path, metadata_path, push = FALSE, strict = TRUE,
-    branch = "develop"
-  ) {
+from_access_to_forresdat <- function(
+  database, tables, repo_path, metadata_path, push = FALSE, strict = TRUE,
+  branch = "develop"
+) {
+
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(
@@ -140,12 +140,12 @@ from_access_to_forresdat <-
         description =
           metadata_tables[
             !is.na(metadata_tables$Table) &
-              metadata_tables$Table == tablename_fd,
+            metadata_tables$Table == tablename_fd,
           ]$Description,
         extra_info =
           metadata_tables[
             !is.na(metadata_tables$Table) &
-              metadata_tables$Table == tablename_fd,
+            metadata_tables$Table == tablename_fd,
           ]$`Extra info`,
         source_database = sub("^.*\\/(.*)\\/.*\\.\\w*$", "\\1", database)
       )

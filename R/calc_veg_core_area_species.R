@@ -47,9 +47,8 @@ calc_veg_core_area_species <- function(data_herblayer) {
     ) %>%
     summarise(
       number_of_subplots_with_species = n_distinct(.data$subplot_id),
-      perc_of_subplots =
-        .data$number_of_subplots_with_species * 100 /
-          unique(.data$n_subplots),
+      perc_of_subplots = .data$number_of_subplots_with_species * 100 /
+        unique(.data$n_subplots),
       number_of_subplots_browsed =
         ifelse(
           all(is.na(.data$browse_index_id)),
@@ -65,10 +64,10 @@ calc_veg_core_area_species <- function(data_herblayer) {
         ),
       perc_of_subplots_browsed =
         .data$number_of_subplots_browsed * 100 /
-          .data$number_of_subplots_with_species,
+        .data$number_of_subplots_with_species,
       perc_of_subplots_seriously_browsed =
         .data$number_of_subplots_seriously_browsed * 100 /
-          .data$number_of_subplots_with_species,
+        .data$number_of_subplots_with_species,
       mean_coverage_class_average_perc = mean(.data$coverage_class_average_perc)
     ) %>%
     ungroup()

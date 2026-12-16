@@ -47,8 +47,8 @@ calc_stem_volume <- function(data_stems) {
       vol_bole_t1_m3 =
         .data$a + .data$b * .data$perimeter + .data$c * .data$perimeter ^ 2 +
         .data$d * .data$perimeter ^ 3,
-        # vol_bole_t1/t2_m3 set to a minimum of 0.001
-        # as every bole (minimum dbh is 5 cm) has a  minimal volume
+      # vol_bole_t1/t2_m3 set to a minimum of 0.001
+      # as every bole (minimum dbh is 5 cm) has a  minimal volume
       vol_bole_t1_m3 = pmax(0.001, .data$vol_bole_t1_m3)
     ) %>%
     select(
@@ -105,31 +105,31 @@ calc_stem_volume <- function(data_stems) {
       perimeter =
         ifelse(.data$formula == 3, .data$perimeter_150, .data$perimeter),
       d_cm = .data$dbh_mm / 10,
-      vol_bole_t2_m3 =
-        ifelse(
-          .data$formula %in% c(1, 3),
-          yes =
-            .data$a + .data$b * .data$perimeter +
-            .data$c * .data$perimeter ^ 2 +
-            .data$d * .data$perimeter ^ 3 +
-            .data$e * .data$calc_height_m +
-            .data$f * .data$calc_height_m * .data$perimeter +
-            .data$g * .data$calc_height_m * .data$perimeter ^ 2,
-          no =
-            1 / 1000 *
-            #spil
-            (exp(1.10597 * log(.data$calc_height_m) +
-                   1.78865 * log(.data$d_cm) - 3.07192) -
-               #Verlies
-               exp(
-                 -4.608923 * log(.data$d_cm) +
-                 3.005989 * log(.data$calc_height_m) -
-                 1.3209 * log(.data$calc_height_m) * log(.data$calc_height_m) +
-                 1.605266 * log(.data$d_cm) * log(.data$calc_height_m) +
-                 5.410272
-               )
-             )
-        ),
+      vol_bole_t2_m3 = ifelse(
+        .data$formula %in% c(1, 3),
+        yes = .data$a + .data$b * .data$perimeter +
+          .data$c * .data$perimeter ^ 2 +
+          .data$d * .data$perimeter ^ 3 +
+          .data$e * .data$calc_height_m +
+          .data$f * .data$calc_height_m * .data$perimeter +
+          .data$g * .data$calc_height_m * .data$perimeter ^ 2,
+        no = 1 / 1000 *
+          #spil
+          (
+            exp(
+              1.10597 * log(.data$calc_height_m) +
+                1.78865 * log(.data$d_cm) - 3.07192
+            ) -
+              #Verlies
+              exp(
+                -4.608923 * log(.data$d_cm) +
+                  3.005989 * log(.data$calc_height_m) -
+                  1.3209 * log(.data$calc_height_m) * log(.data$calc_height_m) +
+                  1.605266 * log(.data$d_cm) * log(.data$calc_height_m) +
+                  5.410272
+              )
+          )
+      ),
       vol_bole_t2_m3 = pmax(0.001, .data$vol_bole_t2_m3),
       vol_bole_m3 =
         ifelse(

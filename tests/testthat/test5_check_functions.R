@@ -12,7 +12,8 @@ describe("check_data_deadwood", {
     expect_equal(
       check_deadwood[
         check_deadwood$lying_deadw_id == 11587 &
-          check_deadwood$aberrant_field == "max_diameter_mm", ],
+          check_deadwood$aberrant_field == "max_diameter_mm",
+      ],
       tibble(
         plot_id = 101,
         lying_deadw_id = 11587,
@@ -27,7 +28,8 @@ describe("check_data_deadwood", {
     expect_equal(
       check_deadwood[
         check_deadwood$plot_id %in% c(101, 21000) &
-          check_deadwood$aberrant_field == "intact_fragment", ],
+          check_deadwood$aberrant_field == "intact_fragment",
+      ],
       tibble(
         plot_id = 101,
         lying_deadw_id = c(11587, 11626, 11629, 21595),
@@ -43,7 +45,8 @@ describe("check_data_deadwood", {
     expect_equal(
       check_deadwood[
         check_deadwood$lying_deadw_id == 11587 &
-          check_deadwood$aberrant_field == "alive_dead", ],
+          check_deadwood$aberrant_field == "alive_dead",
+      ],
       tibble(
         plot_id = 101,
         lying_deadw_id = 11587,
@@ -58,7 +61,8 @@ describe("check_data_deadwood", {
     expect_equal(
       check_deadwood[
         check_deadwood$plot_id == 101 &
-          check_deadwood$aberrant_field == "decay_stage", ],
+          check_deadwood$aberrant_field == "decay_stage",
+      ],
       tibble(
         plot_id = 101,
         lying_deadw_id = c(11587, 11626, 11629),
@@ -78,7 +82,8 @@ describe("check_data_herblayer", {
     expect_equal(
       check_herblayer[
         check_herblayer$plot_id == 101 &
-          check_herblayer$aberrant_field == "coverage_id", ],
+          check_herblayer$aberrant_field == "coverage_id",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -94,7 +99,8 @@ describe("check_data_herblayer", {
     expect_equal(
       check_herblayer[
         check_herblayer$plot_id == 101 &
-          check_herblayer$aberrant_field == "species", ],
+          check_herblayer$aberrant_field == "species",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -110,7 +116,8 @@ describe("check_data_herblayer", {
     expect_equal(
       check_herblayer[
         check_herblayer$plot_id == 101 &
-          check_herblayer$aberrant_field == "browse_index", ],
+          check_herblayer$aberrant_field == "browse_index",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -159,7 +166,8 @@ describe("check_data_plotdetails", {
     expect_equal(
       check_plotdetails[
         check_plotdetails$plot_id == 70 &
-          check_plotdetails$anomaly != "missing", ],
+          check_plotdetails$anomaly != "missing",
+      ],
       tibble(
         plot_id = 70,
         period = 1,
@@ -227,7 +235,8 @@ describe("check_data_regspecies", {
     expect_equal(
       check_regspecies1[
         check_regspecies1$plot_id == 101 &
-          check_regspecies1$aberrant_field == "heightclass", ],
+          check_regspecies1$aberrant_field == "heightclass",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -244,7 +253,8 @@ describe("check_data_regspecies", {
     expect_equal(
       check_regspecies1[
         check_regspecies1$plot_id == 101 &
-          check_regspecies1$aberrant_field == "species", ],
+          check_regspecies1$aberrant_field == "species",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -259,15 +269,19 @@ describe("check_data_regspecies", {
   })
   it("check number", {
     expect_equal(
-      nrow(check_regspecies1[
-        check_regspecies1$regspecies_id == 150 &
-          check_regspecies1$aberrant_field == "number", ]),
+      nrow(
+        check_regspecies1[
+          check_regspecies1$regspecies_id == 150 &
+            check_regspecies1$aberrant_field == "number",
+        ]
+      ),
       0
     )
     expect_equal(
       check_regspecies3[
         check_regspecies3$plot_id == 101 &
-          check_regspecies3$aberrant_field == "number", ],
+          check_regspecies3$aberrant_field == "number",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -282,15 +296,19 @@ describe("check_data_regspecies", {
   })
   it("check number_class", {  #error from original FM -> check if still wrong
     expect_equal(
-      nrow(check_regspecies1[
-        check_regspecies1$regspecies_id == 141 &
-          check_regspecies1$aberrant_field == "number_class", ]),
+      nrow(
+        check_regspecies1[
+          check_regspecies1$regspecies_id == 141 &
+            check_regspecies1$aberrant_field == "number_class",
+        ]
+      ),
       0
     )
     expect_equal(
       check_regspecies3[
         check_regspecies3$plot_id == 101 &
-          check_regspecies3$aberrant_field == "number_class", ],
+          check_regspecies3$aberrant_field == "number_class",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -307,7 +325,8 @@ describe("check_data_regspecies", {
     expect_equal(
       check_regspecies1[
         check_regspecies1$regspecies_id == 151 &
-          check_regspecies1$aberrant_field == "number_and_numberclass", ],
+          check_regspecies1$aberrant_field == "number_and_numberclass",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -325,7 +344,8 @@ describe("check_data_regspecies", {
       check_regspecies3[
         check_regspecies3$plot_id == 101 &
           check_regspecies3$heightclass_id %in% c(1, 3) &
-          check_regspecies3$aberrant_field == "game_damage_number", ],
+          check_regspecies3$aberrant_field == "game_damage_number",
+      ],
       tibble(
         plot_id = 101,
         subplot_id = 1,
@@ -399,7 +419,8 @@ describe("check_data_shoots", {
   it("check missing data", {
     expect_equal(
       check_shoots1[
-        check_shoots1$tree_measure_id == 55 & check_shoots1$shoot_id == 3, ],
+        check_shoots1$tree_measure_id == 55 & check_shoots1$shoot_id == 3,
+      ],
       tibble(
         plot_id = 21000,
         tree_measure_id = 55,
@@ -413,7 +434,8 @@ describe("check_data_shoots", {
     )
     expect_equal(
       check_shoots3[
-        check_shoots3$tree_measure_id == 12 & check_shoots3$shoot_id == 3, ],
+        check_shoots3$tree_measure_id == 12 & check_shoots3$shoot_id == 3,
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = 12,
@@ -428,7 +450,8 @@ describe("check_data_shoots", {
     )
     expect_equal(
       check_shoots3[
-        check_shoots3$tree_measure_id == 12 & check_shoots3$shoot_id == 4, ],
+        check_shoots3$tree_measure_id == 12 & check_shoots3$shoot_id == 4,
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = 12,
@@ -443,7 +466,8 @@ describe("check_data_shoots", {
     expect_equal(
       check_shoots1[
         check_shoots1$tree_measure_id == 55 & check_shoots1$shoot_id == 2 &
-          check_shoots1$anomaly == "missing", ],
+          check_shoots1$anomaly == "missing",
+      ],
       tibble(
         plot_id = 21000,
         tree_measure_id = 55,
@@ -477,7 +501,8 @@ describe("check_data_shoots", {
   it("check data shoot on alive tree", {
     expect_equal(
       check_shoots1[
-        check_shoots1$tree_measure_id == 11557 & check_shoots1$shoot_id == 3, ],
+        check_shoots1$tree_measure_id == 11557 & check_shoots1$shoot_id == 3,
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = 11557,
@@ -496,7 +521,8 @@ describe("check_data_shoots", {
   it("check data shoot on dead tree", {
     expect_equal(
       check_shoots1[
-        check_shoots1$tree_measure_id == 55 & check_shoots1$shoot_id == 2, ],
+        check_shoots1$tree_measure_id == 55 & check_shoots1$shoot_id == 2,
+      ],
       tibble(
         plot_id = 21000,
         tree_measure_id = 55,
@@ -549,8 +575,10 @@ describe("check_data_trees", {
   })
   it("check missing data", {
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id == 11603 &
-                     check_trees1$anomaly == "missing", ],
+      check_trees1[
+        check_trees1$tree_measure_id == 11603 &
+          check_trees1$anomaly == "missing",
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = "11603",
@@ -575,8 +603,10 @@ describe("check_data_trees", {
       )
     )
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id == 11604 &
-                     check_trees1$anomaly == "missing", ],
+      check_trees1[
+        check_trees1$tree_measure_id == 11604 &
+          check_trees1$anomaly == "missing",
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = "11604",
@@ -587,8 +617,10 @@ describe("check_data_trees", {
       )
     )
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id == 11602 &
-                     check_trees1$anomaly == "missing", ],
+      check_trees1[
+        check_trees1$tree_measure_id == 11602 &
+          check_trees1$anomaly == "missing",
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = "11602",
@@ -601,8 +633,10 @@ describe("check_data_trees", {
   })
   it("check dbh and height", {
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id %in% c(11600, 11601) &
-                     grepl("too ", check_trees1$anomaly), ],
+      check_trees1[
+        check_trees1$tree_measure_id %in% c(11600, 11601) &
+          grepl("too ", check_trees1$anomaly),
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = c(rep("11600", 3), rep("11601", 2)),
@@ -619,8 +653,10 @@ describe("check_data_trees", {
   })
   it("check not in lookuplist", {
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id == 11600 &
-                     !grepl("too ", check_trees1$anomaly), ],
+      check_trees1[
+        check_trees1$tree_measure_id == 11600 &
+          !grepl("too ", check_trees1$anomaly),
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = "11600",
@@ -633,8 +669,10 @@ describe("check_data_trees", {
       )
     )
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id == 11603 &
-                     check_trees1$anomaly != "missing", ],
+      check_trees1[
+        check_trees1$tree_measure_id == 11603 &
+          check_trees1$anomaly != "missing",
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = "11603",
@@ -647,8 +685,10 @@ describe("check_data_trees", {
   })
   it("check data on no coppice (& alive)", {
     expect_equal(
-      check_trees1[grepl("11602", check_trees1$tree_measure_id) &
-                     check_trees1$anomaly != "missing", ],
+      check_trees1[
+        grepl("11602", check_trees1$tree_measure_id) &
+          check_trees1$anomaly != "missing",
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id =
@@ -664,8 +704,10 @@ describe("check_data_trees", {
       )
     )
     expect_equal(
-      check_trees1[check_trees1$tree_measure_id ==  11604 &
-                     check_trees1$anomaly != "missing", ],
+      check_trees1[
+        check_trees1$tree_measure_id ==  11604 &
+          check_trees1$anomaly != "missing",
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = "11604",
@@ -679,8 +721,10 @@ describe("check_data_trees", {
   })
   it("check data on coppice and dead", {
     expect_equal(
-      check_trees1[grepl("11601", check_trees1$tree_measure_id)  &
-                     !grepl(" high$", check_trees1$anomaly), ],
+      check_trees1[
+        grepl("11601", check_trees1$tree_measure_id) &
+          !grepl(" high$", check_trees1$anomaly),
+      ],
       tibble(
         plot_id = 101,
         tree_measure_id = c(rep("11601", 5)),

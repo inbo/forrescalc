@@ -35,9 +35,11 @@
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom utils packageVersion
 #'
-load_data_dendrometry <-
-  function(database, plottype = NA, forest_reserve = NA,
-           extra_variables = FALSE, processed = TRUE) {
+load_data_dendrometry <- function(
+  database, plottype = NA, forest_reserve = NA, extra_variables = FALSE,
+  processed = TRUE
+) {
+
   selection <-
     translate_input_to_selectquery(
       database = database, plottype = plottype, forest_reserve = forest_reserve,
@@ -56,7 +58,7 @@ load_data_dendrometry <-
   # in the below query, 'default values for columns are added to set the columns
   # in the correct order, they are overwritten later in the R script
   query_dendro <-
-      "SELECT pd.ForestReserve AS forest_reserve,
+    "SELECT pd.ForestReserve AS forest_reserve,
         Plots.ID AS plot_id,
         qPlotType.Value3 AS plottype,
         99 AS period,

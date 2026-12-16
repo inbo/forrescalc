@@ -33,9 +33,10 @@
 #' @importFrom tidyselect starts_with
 #'
 
-query_database <-
-  function(database, query, selection = "", add_fields = "", conjunction = "",
-           n_periods = 3L) {
+query_database <- function(
+  database, query, selection = "", add_fields = "", conjunction = "",
+  n_periods = 3L
+) {
 
   #code to avoid warning in sprintf due to absence of %x in string
   present <- regmatches(query, gregexec("\\%(\\d)\\$[d|s]", query))[[1]][2, ]
@@ -68,9 +69,9 @@ query_database <-
             query, n_corr, n_eset, selection, add_fields, conjunction
           )
         ) %>%
-          mutate(
-            period = n
-          )
+        mutate(
+          period = n
+        )
       if (nrow(data_period_n) > 0) {
         if (nrow(dataset) > 0) {
           dataset <- dataset %>%

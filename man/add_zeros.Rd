@@ -79,7 +79,9 @@ be added automatically if 'plot_id' is added to \code{comb_vars}.
 \examples{
 library(forrescalc)
 library(dplyr)
-dendro_by_plot_species <-   read_forresdat_table(tablename = "dendro_by_plot_species") \%>\%
+dendro_by_plot_species <- read_forresdat_table(
+  tablename = "dendro_by_plot_species"
+) \%>\%
 select(
   -plottype, -starts_with(c("survey_", "game", "r_", "dbh_min"))
   , -contains(c("diam_min", "core_area", "year", "length"))

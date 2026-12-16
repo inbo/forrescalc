@@ -19,8 +19,10 @@
 #'
 #' @noRd
 #'
-compare_colnames_forresdat <-
-  function(table, tablename, colnames_forresdat, strict) {
+compare_colnames_forresdat <- function(
+  table, tablename, colnames_forresdat, strict
+) {
+
   colnames_results <- colnames(table)
   colnames_old <-
     colnames_forresdat[!colnames_forresdat %in% colnames_results]

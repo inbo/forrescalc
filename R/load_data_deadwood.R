@@ -25,26 +25,28 @@
 #' @importFrom lubridate month year
 #' @importFrom utils packageVersion
 #'
-load_data_deadwood <-
-  function(database, plottype = NA, forest_reserve = NA,
-           extra_variables = FALSE, processed = TRUE) {
-    selection <-
-      translate_input_to_selectquery(
-        database = database, plottype = plottype,
-        forest_reserve = forest_reserve, processed = processed,
-        survey_name = "Survey_Deadwood_YN"
-      )
-    selection <-
-      ifelse(
-        selection == "", selection,
-        str_replace(selection, "WHERE", "AND")
-      )
-    add_fields <-
-      ifelse(
-        extra_variables,
-        ", Deadwood.Remark AS remark, Deadwood.CommonRemark AS common_remark",
-        ""
-      )
+load_data_deadwood <- function(
+  database, plottype = NA, forest_reserve = NA, extra_variables = FALSE,
+  processed = TRUE
+) {
+
+  selection <-
+    translate_input_to_selectquery(
+      database = database, plottype = plottype,
+      forest_reserve = forest_reserve, processed = processed,
+      survey_name = "Survey_Deadwood_YN"
+    )
+  selection <-
+    ifelse(
+      selection == "", selection,
+      str_replace(selection, "WHERE", "AND")
+    )
+  add_fields <-
+    ifelse(
+      extra_variables,
+      ", Deadwood.Remark AS remark, Deadwood.CommonRemark AS common_remark",
+      ""
+    )
   # in the below query, 'default values for columns are added to set the columns
   # in the correct order, they are overwritten later in the R script
   query_deadwood <-
@@ -89,33 +91,30 @@ load_data_deadwood <-
     query_database(database, query_deadwood,
                    selection = selection, add_fields = add_fields) %>%
     mutate(
-      year =
-        as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5)),
+      year = as.integer(
+        year(.data$date_dendro) - (month(.data$date_dendro) < 5)
+      ),
       dbh_class_5cm = give_diamclass_5cm(.data$max_diam_mm),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CP",
-          (pi * .data$r_A4 ^ 2) / 10000,
-          NA
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CA",
-          .data$length_core_area_m * .data$width_core_area_m / 10000,
-          .data$plotarea_ha
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CA" & is.na(.data$plotarea_ha),
-          .data$core_area_ha,
-          .data$plotarea_ha
-        ),
-      plotarea_ha =
-        ifelse(
-          is.na(.data$plotarea_ha),
-          .data$totalplotarea_ha,
-          .data$plotarea_ha
-        )
+      plotarea_ha = ifelse(
+        .data$plottype == "CP",
+        (pi * .data$r_A4 ^ 2) / 10000,
+        NA
+      ),
+      plotarea_ha = ifelse(
+        .data$plottype == "CA",
+        .data$length_core_area_m * .data$width_core_area_m / 10000,
+        .data$plotarea_ha
+      ),
+      plotarea_ha = ifelse(
+        .data$plottype == "CA" & is.na(.data$plotarea_ha),
+        .data$core_area_ha,
+        .data$plotarea_ha
+      ),
+      plotarea_ha = ifelse(
+        is.na(.data$plotarea_ha),
+        .data$totalplotarea_ha,
+        .data$plotarea_ha
+      )
     )
 
   attr(data_deadwood, "database") <-

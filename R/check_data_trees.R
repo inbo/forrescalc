@@ -191,7 +191,8 @@ check_data_trees <- function(database, forest_reserve = "all") {
       field_ratio_dbh_height =
         ifelse(
           .data$ratio_dbh_height < 1.35 & .data$intact_snag == 11,
-          "tree too thin and high", NA),
+          "tree too thin and high", NA
+        ),
       field_ratio_dbh_height =
         ifelse(
           .data$ratio_dbh_height > 16.5 & .data$intact_snag == 11,
@@ -251,29 +252,34 @@ check_data_trees <- function(database, forest_reserve = "all") {
           !is.na(.data$decay_stage) &
             !.data$decay_stage %in% c(10, 11, 12, 13, 14, 15, 16, 17),
           "not in lookuplist",
-          .data$field_decay_stage),
+          .data$field_decay_stage
+        ),
       field_decay_stage =
         ifelse(
           .data$decay_stage %in% c(10, 11, 12, 13, 14, 15) &
             .data$alive_dead == 11 & !is.na(.data$decay_stage),
           "tree alive",
-          .data$field_decay_stage),
+          .data$field_decay_stage
+        ),
       field_decay_stage =
         ifelse(
           .data$decay_stage == 16 &
             .data$alive_dead == 12 & is.na(.data$field_decay_stage),
           "tree not alive",
-          .data$field_decay_stage),
+          .data$field_decay_stage
+        ),
       field_decay_stage =
         ifelse(
           .data$decay_stage == 17 & !is.na(.data$decay_stage) &
             .data$ind_sht_cop %in% c(10, 11),
           "tree no coppice",
-          .data$field_decay_stage),
-      field_iufro_hght =
-        ifelse(is.na(.data$iufro_hght) & !.data$period %in% c(0, 1) &
-                 (.data$ind_sht_cop %in% c(10, 11) | is.na(.data$ind_sht_cop)),
-                 "missing", NA),
+          .data$field_decay_stage
+        ),
+      field_iufro_hght = ifelse(
+        is.na(.data$iufro_hght) & !.data$period %in% c(0, 1) &
+          (.data$ind_sht_cop %in% c(10, 11) | is.na(.data$ind_sht_cop)),
+        "missing", NA
+      ),
       field_iufro_hght =
         ifelse(
           !is.na(.data$iufro_hght) &
@@ -285,7 +291,8 @@ check_data_trees <- function(database, forest_reserve = "all") {
           .data$iufro_hght %in% c(10, 20, 30) & .data$alive_dead == 12 &
             !is.na(.data$iufro_hght),
           "tree not alive",
-          .data$field_iufro_hght),
+          .data$field_iufro_hght
+        ),
       field_iufro_hght =
         ifelse(
           .data$iufro_hght == 40 & .data$alive_dead == 11 &
@@ -298,10 +305,11 @@ check_data_trees <- function(database, forest_reserve = "all") {
             !is.na(.data$iufro_hght),
           "tree no coppice", .data$field_iufro_hght
         ),
-      field_iufro_vital =
-        ifelse(is.na(.data$iufro_vital) & !.data$period %in% c(0, 1) &
-                 (.data$ind_sht_cop %in% c(10, 11) | is.na(.data$ind_sht_cop)),
-                 "missing", NA),
+      field_iufro_vital = ifelse(
+        is.na(.data$iufro_vital) & !.data$period %in% c(0, 1) &
+          (.data$ind_sht_cop %in% c(10, 11) | is.na(.data$ind_sht_cop)),
+        "missing", NA
+      ),
       field_iufro_vital =
         ifelse(
           !.data$iufro_vital %in% c(10, 20, 30, 40, 50) &
@@ -330,21 +338,25 @@ check_data_trees <- function(database, forest_reserve = "all") {
           .data$field_iufro_vital
         ),
       field_iufro_socia =
-        ifelse(is.na(.data$iufro_socia) & !.data$period %in% c(0, 1) &
-                 (.data$ind_sht_cop %in% c(10, 11) | is.na(.data$ind_sht_cop)),
-                 "missing", NA),
+        ifelse(
+          is.na(.data$iufro_socia) & !.data$period %in% c(0, 1) &
+            (.data$ind_sht_cop %in% c(10, 11) | is.na(.data$ind_sht_cop)),
+          "missing", NA
+        ),
       field_iufro_socia =
         ifelse(
           !.data$iufro_socia %in% c(10, 20, 30, 40, 50) &
             !is.na(.data$iufro_socia),
           "not in lookuplist",
-          .data$field_iufro_socia),
+          .data$field_iufro_socia
+        ),
       field_iufro_socia =
         ifelse(
           .data$iufro_socia %in% c(10, 20, 30) & .data$alive_dead == 12 &
             !is.na(.data$iufro_socia),
           "tree not alive",
-          .data$field_iufro_socia),
+          .data$field_iufro_socia
+        ),
       field_iufro_socia =
         ifelse(
           .data$iufro_socia == 40 & .data$alive_dead == 11 &
@@ -357,7 +369,8 @@ check_data_trees <- function(database, forest_reserve = "all") {
           .data$iufro_socia == 50 & .data$ind_sht_cop %in% c(10, 11) &
             !is.na(.data$iufro_socia),
           "tree no coppice",
-          .data$field_iufro_socia),
+          .data$field_iufro_socia
+        ),
       tree_measure_id = as.character(.data$tree_measure_id),
       species = as.character(.data$species)
     ) %>%

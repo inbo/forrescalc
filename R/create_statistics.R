@@ -103,18 +103,19 @@
 #' @importFrom rlang .data := sym
 #' @importFrom stats var
 #'
-create_statistics <-
-  function(
-    dataset, level = c("period", "forest_reserve"), variables,
-    include_year_range = FALSE, na_rm = FALSE,
-    interval_information =
-      suppressMessages(
-        read_csv2(system.file("extdata/class_data.csv", package = "forrescalc"))
-      )
-  ) {
+create_statistics <- function(
+  dataset, level = c("period", "forest_reserve"), variables,
+  include_year_range = FALSE, na_rm = FALSE,
+  interval_information =
+    suppressMessages(
+      read_csv2(system.file("extdata/class_data.csv", package = "forrescalc"))
+    )
+) {
 
-  if (has_name(dataset, "period") && length(unique(dataset$period)) > 1 &&
-      !"period" %in% c(level, variables)) {
+  if (
+    has_name(dataset, "period") && length(unique(dataset$period)) > 1 &&
+      !"period" %in% c(level, variables)
+  ) {
     warning(
       "Are you sure you don't want to include period in level? Your dataset has measurements in different periods." #nolint: line_length_linter
     )

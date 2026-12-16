@@ -78,7 +78,7 @@ select_for_das_indicator <- function(data_to_select, grouping_vars) {
     ) %>%
     ungroup() %>%
     filter(.data$total_proportion > 0.9) %>%
-                      # == 1 drops some results due to rounding
+    # == 1 drops some results due to rounding
     select_at(grouping_vars)
 
   return(selected_groups)

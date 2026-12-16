@@ -55,8 +55,10 @@
 #' @importFrom tidyselect all_of matches
 #' @importFrom rlang .data
 #'
-compare_periods_per_plot <-
-  function(dataset, measure_vars, replace_na_in_vars = NA) {
+compare_periods_per_plot <- function(
+  dataset, measure_vars, replace_na_in_vars = NA
+) {
+
   assert_that(
     all(c("period", "plot_id") %in% names(dataset)),
     msg = "Dataset must contain the columns period and plot_id."

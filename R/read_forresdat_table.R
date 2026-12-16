@@ -44,10 +44,10 @@
 #' @importFrom frictionless read_package resources
 #' @importFrom readr read_csv
 #'
-read_forresdat_table <-
-  function(
-    tablename, join_plotinfo = TRUE, plottype = c("CP", "CA", "all"),
-    git_ref_type = c("release", "branch", "commit"), git_reference = "latest") {
+read_forresdat_table <- function(
+  tablename, join_plotinfo = TRUE, plottype = c("CP", "CA", "all"),
+  git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
+) {
 
   assert_that(is.logical(join_plotinfo))
   var_plottype <- match.arg(plottype)

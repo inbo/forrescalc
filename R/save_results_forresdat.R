@@ -60,11 +60,10 @@
 #' @importFrom purrr imap
 #' @importFrom tidyselect all_of
 #'
-save_results_forresdat <-
-  function(
-    results, repo_path, metadata_path, push = FALSE, strict = TRUE,
-    branch = "develop"
-  ) {
+save_results_forresdat <- function(
+  results, repo_path, metadata_path, push = FALSE, strict = TRUE,
+  branch = "develop"
+) {
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(
@@ -164,10 +163,12 @@ save_results_forresdat <-
       package$resources[[which(resources(package) == tablename)]] <-
         append(
           package$resources[[which(resources(package) == tablename)]],
-          c(attention = metadata_tables[
+          c(
+            attention = metadata_tables[
               !is.na(metadata_tables$Table) &
                 metadata_tables$Table == tablename,
-            ]$Attention),
+            ]$Attention
+          ),
           after = 9
         )
     }

@@ -31,8 +31,9 @@
 #' @importFrom dplyr %>% group_by select summarise ungroup
 #' @importFrom rlang .data
 #'
-calc_deadw_decay_plot_species <-
-  function(plotinfo, data_deadwood = NA, data_dendro_calc = NA) {
+calc_deadw_decay_plot_species <- function(
+  plotinfo, data_deadwood = NA, data_dendro_calc = NA
+) {
 
   if (is.data.frame(data_deadwood)) {
     attributes_dw <-

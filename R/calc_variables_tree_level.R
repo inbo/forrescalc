@@ -54,8 +54,7 @@
 #' @importFrom dplyr %>% bind_rows filter group_by left_join mutate n select
 #' @importFrom dplyr summarise ungroup
 #'
-calc_variables_tree_level <-
-  function(data_dendro, data_stems_calc) {
+calc_variables_tree_level <- function(data_dendro, data_stems_calc) {
 
   attributes <-
     compare_attributes(
@@ -80,7 +79,8 @@ calc_variables_tree_level <-
               )
             ),
           intact_snag = max(.data$intact_snag),
-          calc_height_m = sum(.data$calc_height_m * .data$dbh_mm ^ 2 / 4) /
+          calc_height_m =
+            sum(.data$calc_height_m * .data$dbh_mm ^ 2 / 4) /
             sum(.data$dbh_mm ^ 2 / 4),
           dbh_mm = round(sqrt(sum(.data$dbh_mm ^ 2) / n())),
           basal_area_m2 = sum(.data$basal_area_m2),
@@ -101,18 +101,17 @@ calc_variables_tree_level <-
     mutate(
       individual = (.data$ind_sht_cop == 10 | .data$ind_sht_cop == 12)
     ) %>%
-    mutate(number_of_trees_alive_ha =
-             ifelse(
-               .data$alive_dead == 11,
-               .data$individual / .data$plotarea_ha,
-               0
-             ),
-           number_of_trees_dead_ha =
-             ifelse(
-               .data$alive_dead == 12,
-               .data$individual / .data$plotarea_ha,
-               0
-             )
+    mutate(
+      number_of_trees_alive_ha = ifelse(
+        .data$alive_dead == 11,
+        .data$individual / .data$plotarea_ha,
+        0
+      ),
+      number_of_trees_dead_ha = ifelse(
+        .data$alive_dead == 12,
+        .data$individual / .data$plotarea_ha,
+        0
+      )
     ) %>%
     select(-"individual")
 

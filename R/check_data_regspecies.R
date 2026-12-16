@@ -62,9 +62,10 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
   number_classes <-
     data.frame(
       id = c(1, 3, 8, 15, 30, 50, 80, 101, 1001, 0),
-      number_class =
-        c("1", "2 - 5", "6 - 10", "11 - 20", "21 - 40", "41 - 60", "61 - 100",
-          "> 100", "> 1000", "0"),
+      number_class = c(
+        "1", "2 - 5", "6 - 10", "11 - 20", "21 - 40", "41 - 60", "61 - 100",
+        "> 100", "> 1000", "0"
+      ),
       approx_nr_regeneration = c(1, 3, 8, 15, 30, 50, 80, 101, 1001, 0),
       min_number_of_regeneration = c(1, 2, 6, 11, 21, 41, 61, 101, 1001, 0),
       max_number_of_regeneration = c(1, 5, 10, 20, 40, 60, 100, 1000, 10000, 0),
@@ -130,8 +131,9 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
           "missing", NA
         ),
       field_game_damage_number =
-        ifelse(.data$game_impact_reg == 10 & !is.na(.data$number) &
-                 .data$game_damage_number > .data$number,
+        ifelse(
+          .data$game_impact_reg == 10 & !is.na(.data$number) &
+            .data$game_damage_number > .data$number,
           "higher than total number", NA
         ),
       field_game_damage_number =

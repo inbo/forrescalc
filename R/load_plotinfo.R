@@ -33,8 +33,10 @@
 #' @importFrom utils packageVersion
 #'
 
-load_plotinfo <-
-  function(database, plottype = NA, forest_reserve = NA, processed = TRUE) {
+load_plotinfo <- function(
+  database, plottype = NA, forest_reserve = NA, processed = TRUE
+) {
+
   selection <-
     translate_input_to_selectquery(
       database = database, plottype = plottype,

@@ -15,16 +15,14 @@
 #'
 
 give_diamclass_5cm <- function(diameterdata) {
-  diameterclass <-
-    factor(
-      ifelse(
-        diameterdata >= 2500,
-        49,
-        floor(diameterdata / 50)
-      ),
-      levels = 1:49,
-      labels =
-        c(paste(seq(5, 240, 5), "-", seq(10, 245, 5), "cm"), "245 cm +")
-    )
+  diameterclass <- factor(
+    ifelse(
+      diameterdata >= 2500,
+      49,
+      floor(diameterdata / 50)
+    ),
+    levels = 1:49,
+    labels = c(paste(seq(5, 240, 5), "-", seq(10, 245, 5), "cm"), "245 cm +")
+  )
   return(diameterclass)
 }

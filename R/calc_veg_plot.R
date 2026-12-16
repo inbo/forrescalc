@@ -65,21 +65,15 @@ calc_veg_plot <- function(data_vegetation, data_herblayer) {
       # total cover in percentage = (TL/100 + SL/100 - TL/100 * SL/100) * 100,
       # where TL is the percentage cover of the tree layer
       # and SL is the percentage cover of the shrub layer.
-      cumulated_canopy_cover_min =
-        100 * (
-          1 -
-            (1 - .data$shrub_cover_min / 100) * (1 - .data$tree_cover_min / 100)
-        ),
-      cumulated_canopy_cover_max =
-        100 * (
-          1 -
-            (1 - .data$shrub_cover_max / 100) * (1 - .data$tree_cover_max / 100)
-        ),
-      cumulated_canopy_cover_mid =
-        100 * (
-          1 -
-            (1 - .data$shrub_cover_mid / 100) * (1 - .data$tree_cover_mid / 100)
-        )
+      cumulated_canopy_cover_min = 100 * (
+        1 - (1 - .data$shrub_cover_min / 100) * (1 - .data$tree_cover_min / 100)
+      ),
+      cumulated_canopy_cover_max = 100 * (
+        1 - (1 - .data$shrub_cover_max / 100) * (1 - .data$tree_cover_max / 100)
+      ),
+      cumulated_canopy_cover_mid = 100 * (
+        1 - (1 - .data$shrub_cover_mid / 100) * (1 - .data$tree_cover_mid / 100)
+      )
     ) %>%
     relocate(
       c("year", "date_vegetation"), .before = "number_of_species"

@@ -10,20 +10,22 @@ describe("load_data_deadwood()", {
   it("output columns are correct", {
     expect_equal(
       colnames(data_deadwood),
-      c("forest_reserve", "plot_id", "plottype",
+      c(
+        "forest_reserve", "plot_id", "plottype",
         "period", "year", "date_dendro",
         "totalplotarea_ha", "plotarea_ha",
         "lying_deadw_id",
         "species", "decaystage", "intact_fragm",
         "calc_volume_m3", "calc_length_m", "total_length_m",
         "min_diam_mm", "max_diam_mm", "dbh_class_5cm",
-         "r_A1", "r_A2", "r_A3", "r_A4",
+        "r_A1", "r_A2", "r_A3", "r_A4",
         "length_core_area_m", "width_core_area_m", "core_area_ha"
-        )
+      )
     )
     expect_equal(
       colnames(data_deadwood_extra),
-      c("forest_reserve", "plot_id", "plottype",
+      c(
+        "forest_reserve", "plot_id", "plottype",
         "period", "year", "date_dendro",
         "totalplotarea_ha", "plotarea_ha",
         "lying_deadw_id",
@@ -33,7 +35,7 @@ describe("load_data_deadwood()", {
         "remark", "common_remark",
         "r_A1", "r_A2", "r_A3", "r_A4",
         "length_core_area_m", "width_core_area_m", "core_area_ha"
-        )
+      )
     )
   })
 })
@@ -45,7 +47,8 @@ describe("load_data_dendrometry()", {
   it("output columns are correct", {
     expect_equal(
       colnames(data_dendro),
-      c("forest_reserve", "plot_id", "plottype",
+      c(
+        "forest_reserve", "plot_id", "plottype",
         "period", "year", "date_dendro",
         "totalplotarea_ha", "plotarea_ha",
         "tree_measure_id", "old_id", "species",
@@ -56,11 +59,13 @@ describe("load_data_dendrometry()", {
         "r_A1", "r_A2", "r_A3", "r_A4",
         "dbh_min_a3_alive", "dbh_min_a3_dead", "dbh_min_a4_alive", "dbh_min_a4_dead",
         "dbh_min_core_area", "dbh_min_core_area_dead",
-        "length_core_area_m", "width_core_area_m", "core_area_ha")
+        "length_core_area_m", "width_core_area_m", "core_area_ha"
+      )
     )
     expect_equal(
       colnames(data_dendro_extra),
-      c("forest_reserve", "plot_id", "plottype",
+      c(
+        "forest_reserve", "plot_id", "plottype",
         "period", "year", "date_dendro",
         "totalplotarea_ha", "plotarea_ha",
         "tree_measure_id", "old_id", "species",
@@ -74,7 +79,8 @@ describe("load_data_dendrometry()", {
         "r_A1", "r_A2", "r_A3", "r_A4",
         "dbh_min_a3_alive", "dbh_min_a3_dead", "dbh_min_a4_alive", "dbh_min_a4_dead",
         "dbh_min_core_area", "dbh_min_core_area_dead",
-        "length_core_area_m", "width_core_area_m", "core_area_ha")
+        "length_core_area_m", "width_core_area_m", "core_area_ha"
+      )
     )
   })
 })
@@ -84,13 +90,14 @@ describe("load_data_herblayer()", {
   it("output columns are correct", {
     expect_equal(
       colnames(data_herblayer),
-      c("forest_reserve", "plot_id", "plottype", "subplot_id",
+      c(
+        "forest_reserve", "plot_id", "plottype", "subplot_id",
         "period", "year", "date_vegetation",
         "totalplotarea_ha", "plotarea_ha",
         "species", "coverage_id",
         "browse_index_id", "coverage_class_average_perc",
         "length_core_area_m", "width_core_area_m", "core_area_ha"
-        )
+      )
     )
   })
 })
@@ -100,7 +107,8 @@ describe("load_data_regeneration()", {
   it("output columns are correct", {
     expect_equal(
       colnames(data_regeneration),
-      c("forest_reserve", "plot_id", "plottype", "subplot_id",
+      c(
+        "forest_reserve", "plot_id", "plottype", "subplot_id",
         "period", "year", "date_regeneration",
         "totalplotarea_ha", "plotarea_ha",
         "height_class", "species", "number_class",
@@ -109,7 +117,8 @@ describe("load_data_regeneration()", {
         "rubbing_damage_number", "rubbing_damage_perc",
         "subcircle", "subcirclearea_ha",
         "r_A1", "r_A2",
-        "length_core_area_m", "width_core_area_m", "core_area_ha")
+        "length_core_area_m", "width_core_area_m", "core_area_ha"
+      )
     )
   })
 })
@@ -121,15 +130,19 @@ describe("load_data_shoots()", {
   it("output columns are correct", {
     expect_equal(
       colnames(data_shoots),
-      c("plot_id", "period", "tree_measure_id", "shoot_measure_id",
-        "dbh_mm", "height_m", "alive_dead_shoots", "intact_snag", "decaystage")
+      c(
+        "plot_id", "period", "tree_measure_id", "shoot_measure_id",
+        "dbh_mm", "height_m", "alive_dead_shoots", "intact_snag", "decaystage"
+      )
     )
     expect_equal(
       colnames(data_shoots_extra),
-      c("plot_id", "period", "tree_measure_id", "shoot_measure_id",
+      c(
+        "plot_id", "period", "tree_measure_id", "shoot_measure_id",
         "dbh_mm", "height_m", "alive_dead_shoots", "intact_snag", "decaystage",
         "iufro_hght_shoots", "iufro_vital_shoots", "iufro_socia_shoots",
-        "remark_shoots", "common_remark_shoots")
+        "remark_shoots", "common_remark_shoots"
+      )
     )
   })
 })
@@ -139,7 +152,8 @@ describe("load_data_vegetation()", {
   it("output columns are correct", {
     expect_equal(
       colnames(data_vegetation),
-      c("forest_reserve", "plot_id", "plottype", "subplot_id",
+      c(
+        "forest_reserve", "plot_id", "plottype", "subplot_id",
         "period", "year", "date_vegetation",
         "totalplotarea_ha", "plotarea_ha",
         "total_moss_cover_id", "total_herb_cover_id", "total_shrub_cover_id",
@@ -156,7 +170,7 @@ describe("load_data_vegetation()", {
         "moss_cover_mid", "herb_cover_mid", "shrub_cover_mid", "tree_cover_mid",
         "waterlayer_cover_mid", "soildisturbance_game_cover_mid",
         "length_core_area_m", "width_core_area_m", "core_area_ha"
-        )
+      )
     )
   })
 })
@@ -166,7 +180,8 @@ describe("load_plotinfo()", {
   it("output columns are correct", {
     expect_equal(
       colnames(plotinfo),
-      c("forest_reserve", "plot_id", "plottype",
+      c(
+        "forest_reserve", "plot_id", "plottype",
         "period", "survey_number", "year_dendro", "date_dendro",
         "survey_trees", "survey_deadw", "survey_lis",
         "survey_veg", "survey_reg",
@@ -176,7 +191,7 @@ describe("load_plotinfo()", {
         "dbh_min_core_area_dead", "diam_min_a4_logs", "diam_min_core_area_logs",
         "diam_min_lis", "length_transect_lis", "length_core_area_m",
         "width_core_area_m", "core_area_ha"
-        )
+      )
     )
   })
 })
