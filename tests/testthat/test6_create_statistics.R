@@ -22,135 +22,133 @@ variables_for_statistics <- dataset %>%
   select(contains(c("tree", "vol")), -contains(c("survey", "40"))) |>
   names()
 
-describe("create_statistics", {
-  it("check result", {
-    expect_equal(
-      create_statistics(
-        dataset = dataset,
-        level = c("period", "forest_reserve"),
-        variables = c("number_of_trees_ha", "vol_alive_m3_ha"),
-        include_year_range = TRUE
-      ),
-      dataset |>
-        select(
-          "period", "forest_reserve", "year", "number_of_trees_ha",
-          "vol_alive_m3_ha"
-        ) |>
-        pivot_longer(
-          cols = c("number_of_trees_ha", "vol_alive_m3_ha"),
-          names_to = "variable",
-          values_to = "mean"
-        ) |>
-        transmute(
-          .data$period, .data$forest_reserve,
-          min_year = .data$year,
-          max_year = .data$year,
-          .data$variable,
-          n_obs = 1,
-          .data$mean,
-          variance = NA_real_,
-          lci = NA_real_,
-          uci = NA_real_,
-          logaritmic = FALSE
-        ) |>
-        arrange(.data$period, .data$forest_reserve)
-    )
-    expect_equal(
-      create_statistics(
-        dataset = dataset,
-        level = c("period", "forest_reserve"),
-        variables = c("number_of_trees_ha", "vol_alive_m3_ha"),
-        include_year_range = TRUE,
-        na_rm = TRUE
-      ),
-      dataset |>
-        select(
-          "period", "forest_reserve", "year", "number_of_trees_ha",
-          "vol_alive_m3_ha"
-        ) |>
-        pivot_longer(
-          cols = c("number_of_trees_ha", "vol_alive_m3_ha"),
-          names_to = "variable",
-          values_to = "mean"
-        ) |>
-        transmute(
-          .data$period, .data$forest_reserve,
-          min_year = .data$year,
-          max_year = .data$year,
-          .data$variable,
-          n_obs = 1,
-          .data$mean,
-          variance = NA_real_,
-          lci = NA_real_,
-          uci = NA_real_,
-          logaritmic = FALSE
-        ) |>
-        arrange(.data$period, .data$forest_reserve)
-    )
-  })
-  it("check behaviour if NA", {
-    expect_equal(
-      create_statistics(
-        dataset = dataset,
-        level = c("period", "forest_reserve"),
-        variables = c("number_of_trees_ha", "vol_log_m3_ha"),
-        include_year_range = TRUE
-      ),
-      dataset |>
-        select(
-          "period", "forest_reserve", "year", "number_of_trees_ha",
-          "vol_log_m3_ha"
-        ) |>
-        pivot_longer(
-          cols = c("number_of_trees_ha", "vol_log_m3_ha"),
-          names_to = "variable",
-          values_to = "mean"
-        ) |>
-        transmute(
-          .data$period, .data$forest_reserve,
-          min_year = .data$year,
-          max_year = .data$year,
-          .data$variable,
-          n_obs = 1,
-          .data$mean,
-          variance = NA_real_,
-          lci = NA_real_,
-          uci = NA_real_,
-          logaritmic = FALSE
-        ) |>
-        arrange(.data$period, .data$forest_reserve)
-    )
-    expect_equal(
-      create_statistics(
-        dataset = dataset,
-        level = c("period", "forest_reserve"),
-        variables = c("number_of_trees_ha", "vol_log_m3_ha"),
-        include_year_range = TRUE,
-        na_rm = TRUE
-      ),
-      dataset |>
-        select(
-          "period", "forest_reserve", "year", "number_of_trees_ha",
-          "vol_log_m3_ha"
-        ) |>
-        pivot_longer(
-          cols = c("number_of_trees_ha", "vol_log_m3_ha"),
-          names_to = "variable",
-          values_to = "mean"
-        ) |>
-        transmute(
-          .data$period, .data$forest_reserve,
-          min_year = .data$year,
-          max_year = .data$year,
-          .data$variable,
-          n_obs = 1,
-          .data$mean,
-          variance = NA_real_,
-          lci = NA_real_,
-          uci = NA_real_,
-          logaritmic = FALSE
-        ) |>
-        arrange(.data$period, .data$forest_reserve)
-    )
-  })
+test_that("create_statistics(): check result", {
+  expect_equal(
+    create_statistics(
+      dataset = dataset,
+      level = c("period", "forest_reserve"),
+      variables = c("number_of_trees_ha", "vol_alive_m3_ha"),
+      include_year_range = TRUE
+    ),
+    dataset |>
+      select(
+        "period", "forest_reserve", "year", "number_of_trees_ha",
+        "vol_alive_m3_ha"
+      ) |>
+      pivot_longer(
+        cols = c("number_of_trees_ha", "vol_alive_m3_ha"),
+        names_to = "variable",
+        values_to = "mean"
+      ) |>
+      transmute(
+        .data$period, .data$forest_reserve,
+        min_year = .data$year,
+        max_year = .data$year,
+        .data$variable,
+        n_obs = 1,
+        .data$mean,
+        variance = NA_real_,
+        lci = NA_real_,
+        uci = NA_real_,
+        logaritmic = FALSE
+      ) |>
+      arrange(.data$period, .data$forest_reserve)
+  )
+  expect_equal(
+    create_statistics(
+      dataset = dataset,
+      level = c("period", "forest_reserve"),
+      variables = c("number_of_trees_ha", "vol_alive_m3_ha"),
+      include_year_range = TRUE,
+      na_rm = TRUE
+    ),
+    dataset |>
+      select(
+        "period", "forest_reserve", "year", "number_of_trees_ha",
+        "vol_alive_m3_ha"
+      ) |>
+      pivot_longer(
+        cols = c("number_of_trees_ha", "vol_alive_m3_ha"),
+        names_to = "variable",
+        values_to = "mean"
+      ) |>
+      transmute(
+        .data$period, .data$forest_reserve,
+        min_year = .data$year,
+        max_year = .data$year,
+        .data$variable,
+        n_obs = 1,
+        .data$mean,
+        variance = NA_real_,
+        lci = NA_real_,
+        uci = NA_real_,
+        logaritmic = FALSE
+      ) |>
+      arrange(.data$period, .data$forest_reserve)
+  )
+})
+test_that("create_statistics(): check behaviour if NA", {
+  expect_equal(
+    create_statistics(
+      dataset = dataset,
+      level = c("period", "forest_reserve"),
+      variables = c("number_of_trees_ha", "vol_log_m3_ha"),
+      include_year_range = TRUE
+    ),
+    dataset |>
+      select(
+        "period", "forest_reserve", "year", "number_of_trees_ha",
+        "vol_log_m3_ha"
+      ) |>
+      pivot_longer(
+        cols = c("number_of_trees_ha", "vol_log_m3_ha"),
+        names_to = "variable",
+        values_to = "mean"
+      ) |>
+      transmute(
+        .data$period, .data$forest_reserve,
+        min_year = .data$year,
+        max_year = .data$year,
+        .data$variable,
+        n_obs = 1,
+        .data$mean,
+        variance = NA_real_,
+        lci = NA_real_,
+        uci = NA_real_,
+        logaritmic = FALSE
+      ) |>
+      arrange(.data$period, .data$forest_reserve)
+  )
+  expect_equal(
+    create_statistics(
+      dataset = dataset,
+      level = c("period", "forest_reserve"),
+      variables = c("number_of_trees_ha", "vol_log_m3_ha"),
+      include_year_range = TRUE,
+      na_rm = TRUE
+    ),
+    dataset |>
+      select(
+        "period", "forest_reserve", "year", "number_of_trees_ha",
+        "vol_log_m3_ha"
+      ) |>
+      pivot_longer(
+        cols = c("number_of_trees_ha", "vol_log_m3_ha"),
+        names_to = "variable",
+        values_to = "mean"
+      ) |>
+      transmute(
+        .data$period, .data$forest_reserve,
+        min_year = .data$year,
+        max_year = .data$year,
+        .data$variable,
+        n_obs = 1,
+        .data$mean,
+        variance = NA_real_,
+        lci = NA_real_,
+        uci = NA_real_,
+        logaritmic = FALSE
+      ) |>
+      arrange(.data$period, .data$forest_reserve)
+  )
 })
