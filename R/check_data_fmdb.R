@@ -21,6 +21,7 @@
 #' check_data_fmdb(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% bind_rows mutate

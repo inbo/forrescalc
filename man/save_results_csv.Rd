@@ -36,3 +36,10 @@ files <- files[grepl("^reg_by.*\\\\.csv$", files)]
 file.remove(files)
 
 }
+\seealso{
+Other save:
+\code{\link[=from_access_to_forresdat]{from_access_to_forresdat()}},
+\code{\link[=save_results_access]{save_results_access()}},
+\code{\link[=save_results_forresdat]{save_results_forresdat()}}
+}
+\concept{save}

@@ -49,6 +49,7 @@
 #' DBI::dbDisconnect(con)
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom DBI dbDisconnect dbListTables dbRemoveTable dbWriteTable
 #'

@@ -30,6 +30,7 @@
 #' }
 #'
 #' @export
+#' @family load
 #'
 load_height_models <- function(example_dataset = FALSE) {
   if (example_dataset == TRUE) {

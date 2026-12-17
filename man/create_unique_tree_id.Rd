@@ -33,3 +33,11 @@ data_dendro <-
 create_unique_tree_id(data_dendro)
 
 }
+\seealso{
+Other utils:
+\code{\link[=give_diamclass_5cm]{give_diamclass_5cm()}},
+\code{\link[=make_table_wide]{make_table_wide()}},
+\code{\link[=remove_last_commit_forresdat]{remove_last_commit_forresdat()}},
+\code{\link[=remove_table_forresdat]{remove_table_forresdat()}}
+}
+\concept{utils}

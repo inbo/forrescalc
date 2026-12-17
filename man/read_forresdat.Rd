@@ -58,3 +58,10 @@ frictionless::resources(datapackage)
 attr(datapackage, "forresdat")
 
 }
+\seealso{
+Other retrieve forresdat:
+\code{\link[=add_zeros]{add_zeros()}},
+\code{\link[=from_forresdat_to_access]{from_forresdat_to_access()}},
+\code{\link[=read_forresdat_table]{read_forresdat_table()}}
+}
+\concept{retrieve forresdat}

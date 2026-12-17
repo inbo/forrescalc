@@ -28,6 +28,7 @@
 #' load_data_dendrometry(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% mutate

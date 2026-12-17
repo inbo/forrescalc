@@ -25,6 +25,7 @@
 #' calc_intact_deadwood(data_deadwood)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% bind_rows filter mutate rename select

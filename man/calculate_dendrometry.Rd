@@ -71,3 +71,9 @@ calculate_dendrometry(
   data_dendro, data_deadwood, data_shoots, height_model, plotinfo)
 
 }
+\seealso{
+Other calculate:
+\code{\link[=calculate_regeneration]{calculate_regeneration()}},
+\code{\link[=calculate_vegetation]{calculate_vegetation()}}
+}
+\concept{calculate}

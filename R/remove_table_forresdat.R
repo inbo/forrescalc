@@ -12,6 +12,7 @@
 #' @return No value is returned, the tables are removed from the git repository.
 #'
 #' @export
+#' @family utils
 #'
 #' @importFrom assertthat has_name
 #' @importFrom git2r add branches checkout commit pull push repository

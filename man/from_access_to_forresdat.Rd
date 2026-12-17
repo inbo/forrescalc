@@ -73,3 +73,10 @@ from_access_to_forresdat(
 }
 
 }
+\seealso{
+Other save:
+\code{\link[=save_results_access]{save_results_access()}},
+\code{\link[=save_results_csv]{save_results_csv()}},
+\code{\link[=save_results_forresdat]{save_results_forresdat()}}
+}
+\concept{save}

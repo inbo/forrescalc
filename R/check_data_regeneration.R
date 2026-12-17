@@ -19,6 +19,7 @@
 #' check_data_regeneration(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% group_by filter mutate select ungroup

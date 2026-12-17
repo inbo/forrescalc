@@ -18,6 +18,7 @@
 #' load_data_deadwood(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% mutate

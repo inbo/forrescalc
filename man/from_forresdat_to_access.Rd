@@ -71,3 +71,10 @@ from_forresdat_to_access(
 file.remove("my-db.sqlite")
 
 }
+\seealso{
+Other retrieve forresdat:
+\code{\link[=add_zeros]{add_zeros()}},
+\code{\link[=read_forresdat]{read_forresdat()}},
+\code{\link[=read_forresdat_table]{read_forresdat_table()}}
+}
+\concept{retrieve forresdat}

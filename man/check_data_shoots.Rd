@@ -31,3 +31,17 @@ check_data_shoots(path_to_fieldmapdb)
 check_data_shoots(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 
 }
+\seealso{
+Other check:
+\code{\link[=check_data_deadwood]{check_data_deadwood()}},
+\code{\link[=check_data_fmdb]{check_data_fmdb()}},
+\code{\link[=check_data_herblayer]{check_data_herblayer()}},
+\code{\link[=check_data_plotdetails]{check_data_plotdetails()}},
+\code{\link[=check_data_plots]{check_data_plots()}},
+\code{\link[=check_data_regeneration]{check_data_regeneration()}},
+\code{\link[=check_data_regspecies]{check_data_regspecies()}},
+\code{\link[=check_data_trees]{check_data_trees()}},
+\code{\link[=check_data_vegetation]{check_data_vegetation()}},
+\code{\link[=check_trees_evolution]{check_trees_evolution()}}
+}
+\concept{check}

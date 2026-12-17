@@ -24,6 +24,7 @@
 #' load_data_herblayer(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% mutate select

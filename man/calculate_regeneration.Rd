@@ -38,3 +38,9 @@ data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
 calculate_regeneration(data_regeneration)
 
 }
+\seealso{
+Other calculate:
+\code{\link[=calculate_dendrometry]{calculate_dendrometry()}},
+\code{\link[=calculate_vegetation]{calculate_vegetation()}}
+}
+\concept{calculate}

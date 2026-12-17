@@ -23,6 +23,7 @@
 #' calc_reg_plot_height(data_regeneration)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by n_distinct select summarise ungroup
 #' @importFrom rlang .data

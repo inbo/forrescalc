@@ -26,6 +26,7 @@
 #' calc_dendro_plot_species(data_dendro_calc, data_deadwood, plotinfo)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% across filter full_join group_by mutate select
 #'   summarise ungroup

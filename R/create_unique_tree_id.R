@@ -21,6 +21,7 @@
 #' create_unique_tree_id(data_dendro)
 #'
 #' @export
+#' @family utils
 #'
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr %>% distinct filter group_by left_join mutate n select

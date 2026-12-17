@@ -33,3 +33,9 @@ data_herblayer <- load_data_herblayer(path_to_fieldmapdb)
 calculate_vegetation(data_vegetation, data_herblayer)
 
 }
+\seealso{
+Other calculate:
+\code{\link[=calculate_dendrometry]{calculate_dendrometry()}},
+\code{\link[=calculate_regeneration]{calculate_regeneration()}}
+}
+\concept{calculate}

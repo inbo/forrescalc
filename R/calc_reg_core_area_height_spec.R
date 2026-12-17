@@ -26,6 +26,7 @@
 #' calc_reg_core_area_height_spec(data_regeneration_CA)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by n_distinct select summarise ungroup
 #' @importFrom rlang .data

@@ -30,6 +30,7 @@
 #' calc_veg_core_area_species(data_herblayer_CA)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by n_distinct summarise ungroup
 #' @importFrom rlang .data

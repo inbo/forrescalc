@@ -19,6 +19,7 @@
 #' load_data_shoots(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom dplyr %>% bind_rows mutate

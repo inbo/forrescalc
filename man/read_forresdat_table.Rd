@@ -62,3 +62,10 @@ data_dendro
 attr(data_dendro, "forresdat")
 
 }
+\seealso{
+Other retrieve forresdat:
+\code{\link[=add_zeros]{add_zeros()}},
+\code{\link[=from_forresdat_to_access]{from_forresdat_to_access()}},
+\code{\link[=read_forresdat]{read_forresdat()}}
+}
+\concept{retrieve forresdat}

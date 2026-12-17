@@ -15,6 +15,7 @@
 #' @return the dataframe in long format
 #'
 #' @export
+#' @family utils
 #'
 #' @importFrom tidyr pivot_wider
 #'

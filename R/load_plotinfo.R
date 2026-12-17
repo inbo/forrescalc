@@ -24,6 +24,7 @@
 #' load_plotinfo(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom dplyr %>% distinct filter group_by mutate left_join select

@@ -12,6 +12,7 @@
 #' @return No value is returned, the tables are saved in the git repository.
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom assertthat has_name
 #' @importFrom dplyr arrange bind_rows left_join

@@ -46,6 +46,7 @@
 #' )
 #'
 #' @export
+#' @family statistics
 #'
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr %>% all_vars any_vars bind_rows filter filter_at

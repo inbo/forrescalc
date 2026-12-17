@@ -34,6 +34,7 @@
 #' calc_reg_plot(data_regeneration)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% distinct filter group_by mutate n_distinct
 #'   select summarise ungroup

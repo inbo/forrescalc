@@ -20,6 +20,7 @@
 #' load_data_vegetation(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data

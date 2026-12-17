@@ -32,6 +32,7 @@
 #' @importFrom rlang .data
 #'
 #' @export
+#' @family calculate
 #'
 calculate_regeneration <- function(data_regeneration) {
   by_plot <- calc_reg_plot(data_regeneration)

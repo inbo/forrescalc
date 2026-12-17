@@ -38,6 +38,7 @@
 #' attr(data_dendro, "forresdat")
 #'
 #' @export
+#' @family retrieve forresdat
 #'
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr select

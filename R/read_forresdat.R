@@ -46,6 +46,7 @@
 #' attr(datapackage, "forresdat")
 #'
 #' @export
+#' @family retrieve forresdat
 #'
 #' @importFrom frictionless read_package
 #'

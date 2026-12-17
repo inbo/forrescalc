@@ -38,6 +38,7 @@
 #' calc_variables_stem_level(data_stems, height_model)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% bind_rows filter left_join mutate select

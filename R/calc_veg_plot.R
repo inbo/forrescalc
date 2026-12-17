@@ -24,6 +24,7 @@
 #' calc_veg_plot(data_vegetation, data_herblayer)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by left_join mutate n_distinct relocate select
 #' @importFrom dplyr summarise ungroup

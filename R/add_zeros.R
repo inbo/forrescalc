@@ -87,6 +87,7 @@
 #' )
 #'
 #' @export
+#' @family retrieve forresdat
 #'
 #' @importFrom plyr .
 #' @importFrom assertthat assert_that has_name

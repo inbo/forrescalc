@@ -18,6 +18,33 @@ navbar:
         href: CONTRIBUTING.html
       - text: Code of conduct
         href: CODE_OF_CONDUCT.html
+
+reference:
+- title: Retrieve data from forresdat
+  contents:
+  - has_concept('retrieve forresdat')
+- title: Perform statistics
+  contents:
+  - has_concept('statistics')
+- title: Small helper functions
+  contents:
+  - has_concept('utils')
+- title: Load data from Fieldmap
+  contents:
+  - has_concept('load')
+- title: Check data from Fieldmap
+  contents:
+  - has_concept('check')
+- title: Calculate with Fieldmap data (umbrella functions)
+  contents:
+  - has_concept('calculate')
+- title: Save result of calculations
+  contents:
+  - has_concept('save')
+- title: Calculate with Fieldmap data (subfunctions)
+  contents:
+  - has_concept('subfunction')
+
 authors:
   Research Institute for Nature and Forest (INBO):
     href: "https://www.vlaanderen.be/inbo/en-gb"

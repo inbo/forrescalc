@@ -22,6 +22,7 @@
 #' calc_reg_plot_height_species(data_regeneration)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by select summarise ungroup
 #' @importFrom rlang .data

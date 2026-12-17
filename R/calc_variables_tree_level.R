@@ -48,6 +48,7 @@
 #' calc_variables_tree_level(data_dendro, data_stems_calc)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom readr read_csv2
 #' @importFrom rlang .data

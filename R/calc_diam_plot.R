@@ -28,6 +28,7 @@
 #' calc_diam_plot(data_stems_calc, data_deadwood, plotinfo)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% across filter full_join group_by mutate select
 #'   summarise ungroup

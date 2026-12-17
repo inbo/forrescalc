@@ -35,6 +35,7 @@
 #' calc_reg_core_area_species(data_regeneration_CA)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% distinct filter group_by n_distinct select summarise
 #'   ungroup

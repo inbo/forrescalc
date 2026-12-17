@@ -35,6 +35,7 @@
 #' compose_stem_data(data_dendro, data_shoots, extra_variables = TRUE)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% bind_rows filter inner_join mutate relocate select

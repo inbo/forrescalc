@@ -106,3 +106,10 @@ add_zeros(
 )
 
 }
+\seealso{
+Other retrieve forresdat:
+\code{\link[=from_forresdat_to_access]{from_forresdat_to_access()}},
+\code{\link[=read_forresdat]{read_forresdat()}},
+\code{\link[=read_forresdat_table]{read_forresdat_table()}}
+}
+\concept{retrieve forresdat}

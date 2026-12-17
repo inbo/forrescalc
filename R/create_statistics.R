@@ -93,6 +93,7 @@
 #' )
 #'
 #' @export
+#' @family statistics
 #'
 #' @importFrom assertthat has_name
 #' @importFrom dplyr %>% distinct filter group_by_at left_join mutate select

@@ -8,6 +8,7 @@
 #' @return vector with factors in diameter classes of 5 cm
 #'
 #' @export
+#' @family utils
 #'
 #' @examples
 #' library(forrescalc)

@@ -16,6 +16,7 @@
 #' load_data_regeneration(path_to_fieldmapdb, plottype = "CP")
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% left_join mutate relocate select

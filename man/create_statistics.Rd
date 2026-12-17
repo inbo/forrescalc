@@ -114,3 +114,8 @@ create_statistics(dataset = reg_by_plot,
 )
 
 }
+\seealso{
+Other statistics:
+\code{\link[=compare_periods_per_plot]{compare_periods_per_plot()}}
+}
+\concept{statistics}

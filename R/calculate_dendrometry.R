@@ -52,6 +52,7 @@
 #'   data_dendro, data_deadwood, data_shoots, height_model, plotinfo)
 #'
 #' @export
+#' @family calculate
 #'
 calculate_dendrometry <- function(data_dendro, data_deadwood, data_shoots,
                                   height_model, plotinfo) {

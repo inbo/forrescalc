@@ -50,6 +50,7 @@
 #' }
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom assertthat has_name
 #' @importFrom dplyr %>% across arrange bind_rows left_join

@@ -27,6 +27,7 @@
 #' calc_deadw_decay_plot_species(plotinfo, data_deadwood, data_dendro_calc)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by select summarise ungroup
 #' @importFrom rlang .data

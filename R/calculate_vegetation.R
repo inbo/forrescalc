@@ -23,6 +23,7 @@
 #' @return List of dataframes that are mentioned in the above description
 #'
 #' @export
+#' @family calculate
 #'
 #' @importFrom dplyr %>% filter
 #' @importFrom rlang .data

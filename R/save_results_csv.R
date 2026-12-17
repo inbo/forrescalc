@@ -26,6 +26,7 @@
 #' file.remove(files)
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom utils write.csv2
 #'

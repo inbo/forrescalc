@@ -20,6 +20,7 @@
 #' calc_diam_statistics_species(data_stems)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by summarise ungroup
 #' @importFrom rlang .data

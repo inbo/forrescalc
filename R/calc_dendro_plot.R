@@ -31,6 +31,7 @@
 #' calc_dendro_plot(data_dendro_calc, data_deadwood, plotinfo)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% across filter full_join group_by n_distinct mutate
 #'   select summarise ungroup
