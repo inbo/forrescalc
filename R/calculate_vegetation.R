@@ -9,7 +9,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_vegetation <- load_data_vegetation(path_to_fieldmapdb)
@@ -23,6 +23,7 @@
 #' @return List of dataframes that are mentioned in the above description
 #'
 #' @export
+#' @family calculate
 #'
 #' @importFrom dplyr %>% filter
 #' @importFrom rlang .data

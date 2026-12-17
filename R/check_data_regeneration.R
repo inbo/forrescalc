@@ -12,13 +12,14 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' check_data_regeneration(path_to_fieldmapdb)
 #' check_data_regeneration(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% group_by filter mutate select ungroup
@@ -35,6 +36,7 @@ check_data_regeneration <- function(database, forest_reserve = "all") {
     "SELECT g.IDPlots As plot_id,
       qPlotType.Value3 AS plottype,
       pd.ForestReserve AS forest_reserve,
+      pd.Survey_Regeneration_YN AS survey_reg,
       g.ID AS subplot_id,
       g.Date AS date_,
       g.Fieldteam AS fieldteam
@@ -48,6 +50,8 @@ check_data_regeneration <- function(database, forest_reserve = "all") {
     query_database(database, query_regeneration, selection = selection)
 
   incorrect_regeneration <- data_regeneration %>%
+    filter(.data$survey_reg == 10) %>%
+    select(-"survey_reg") %>%
     group_by(.data$forest_reserve, .data$period, .data$plottype) %>%
     mutate(
       forest_reserve_date = median(.data$date_)

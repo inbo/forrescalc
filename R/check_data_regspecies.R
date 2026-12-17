@@ -12,13 +12,14 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' check_data_regspecies(path_to_fieldmapdb)
 #' check_data_regspecies(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% filter group_by left_join mutate rename select ungroup
@@ -62,9 +63,10 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
   number_classes <-
     data.frame(
       id = c(1, 3, 8, 15, 30, 50, 80, 101, 1001, 0),
-      number_class =
-        c("1", "2 - 5", "6 - 10", "11 - 20", "21 - 40", "41 - 60", "61 - 100",
-          "> 100", "> 1000", "0"),
+      number_class = c(
+        "1", "2 - 5", "6 - 10", "11 - 20", "21 - 40", "41 - 60", "61 - 100",
+        "> 100", "> 1000", "0"
+      ),
       approx_nr_regeneration = c(1, 3, 8, 15, 30, 50, 80, 101, 1001, 0),
       min_number_of_regeneration = c(1, 2, 6, 11, 21, 41, 61, 101, 1001, 0),
       max_number_of_regeneration = c(1, 5, 10, 20, 40, 60, 100, 1000, 10000, 0),
@@ -103,28 +105,36 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
       by = c("number_class" = "id")
     ) %>%
     mutate(
+      field_species =
+        ifelse(
+          is.na(.data$species) &
+            (!is.na(.data$number_class) | !is.na(.data$number)),
+          "missing", NA
+        ),
       field_number_class =
         ifelse(
           is.na(.data$number_class) & .data$period >= 3 &
-            .data$heightclass %in% c(1000, 2000, 5000, 6000),
+            !is.na(.data$species) &
+            .data$heightclass %in% c(1000, 2000, 5000),
           "missing", NA
         ),
       field_number =
         ifelse(
-          is.na(.data$number) & .data$period >= 3 &
-            .data$heightclass %in% c(3000, 4000, 7000, 8000),
+          is.na(.data$number) & .data$period >= 3 & !is.na(.data$species) &
+            .data$heightclass %in% c(3000, 4000, 6000, 7000, 8000),
           "missing", NA
         ),
       number_and_numberclass = NA,
       field_number_and_numberclass =
         ifelse(
           is.na(.data$number) & is.na(.data$number_class) &
-            .data$period < 3,
+            !is.na(.data$species) & .data$period < 3,
           "missing", NA
         ),
       field_game_damage_number =
-        ifelse(.data$game_impact_reg == 10 & !is.na(.data$number) &
-                 .data$game_damage_number > .data$number,
+        ifelse(
+          .data$game_impact_reg == 10 & !is.na(.data$number) &
+            .data$game_damage_number > .data$number,
           "higher than total number", NA
         ),
       field_game_damage_number =
@@ -153,7 +163,7 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
         ifelse(
           .data$n_species > 1,
           paste0(.data$n_species, " times the same species"),
-          NA
+          .data$field_species
         )
     ) %>%
     pivot_longer(

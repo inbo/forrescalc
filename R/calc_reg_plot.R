@@ -9,7 +9,8 @@
 #'
 #' @inheritParams calculate_regeneration
 #'
-#' @return dataframe with columns `plot`, `subplot`, `year`, `period`,
+#' @return dataframe with columns `plot`, `subplot`,
+#' `year`, `date_regeneration`, `period`,
 #' `number_of_tree_species`, `nr_of_tree_species_established`,
 #' `mean_number_established_ha`, `lci_number_established_ha`,
 #' `uci_number_established_ha`,
@@ -26,13 +27,14 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
 #' calc_reg_plot(data_regeneration)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% distinct filter group_by mutate n_distinct
 #'   select summarise ungroup
@@ -104,7 +106,8 @@ calc_reg_plot <- function(data_regeneration) {
                .data$rubbing_damage_number, NA)
     ) %>%
     group_by(
-      .data$plottype, .data$plot_id, .data$subplot_id, .data$period, .data$year
+      .data$plottype, .data$plot_id, .data$subplot_id, .data$period,
+      .data$year, .data$date_regeneration
     ) %>%
     summarise(
       number_of_tree_species = n_distinct(.data$species, na.rm = TRUE),
@@ -255,10 +258,14 @@ calc_reg_plot <- function(data_regeneration) {
       # percentage rubbing
       approx_rubbing_damage_perc_established = pmin(
         .data$rubbing_damage_nr_established * 100 /
-          .data$approx_nr_established, 100),
+          .data$approx_nr_established,
+        100
+      ),
       approx_rubbing_damage_perc_seedlings = pmin(
         .data$rubbing_damage_nr_seedlings * 100 /
-          .data$approx_nr_seedlings, 100),
+          .data$approx_nr_seedlings,
+        100
+      ),
       mean_rubbing_damage_perc_established =
         .data$rubbing_damage_nr_established * 100 /
         .data$mean_number_established,
@@ -279,7 +286,8 @@ calc_reg_plot <- function(data_regeneration) {
         .data$lci_number_seedlings,
     ) %>%
     select(
-      "plottype", "plot_id", "subplot_id", "period", "year",
+      "plottype", "plot_id", "subplot_id", "period",
+      "year", "date_regeneration",
       "number_of_tree_species", "nr_of_tree_species_established",
       "approx_nr_established_ha", "approx_nr_seedlings_ha",
       "approx_rubbing_damage_perc_established",

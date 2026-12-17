@@ -51,7 +51,7 @@ library(forrescalc)
 path_to_forresdat <- "xxx/forresdat"
 # if you don't have a local clone yet, make it:
 git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 # add path to metadata here
@@ -71,3 +71,10 @@ save_results_forresdat(
 }
 
 }
+\seealso{
+Other save:
+\code{\link[=from_access_to_forresdat]{from_access_to_forresdat()}},
+\code{\link[=save_results_access]{save_results_access()}},
+\code{\link[=save_results_csv]{save_results_csv()}}
+}
+\concept{save}

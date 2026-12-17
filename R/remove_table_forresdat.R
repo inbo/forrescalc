@@ -12,6 +12,7 @@
 #' @return No value is returned, the tables are removed from the git repository.
 #'
 #' @export
+#' @family utils
 #'
 #' @importFrom assertthat has_name
 #' @importFrom git2r add branches checkout commit pull push repository
@@ -32,8 +33,10 @@
 #' )
 #' }
 #'
-remove_table_forresdat <-
-  function(tables, repo_path, push = FALSE, branch = "develop") {
+remove_table_forresdat <- function(
+  tables, repo_path, push = FALSE, branch = "develop"
+) {
+
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(

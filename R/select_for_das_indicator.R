@@ -20,7 +20,7 @@
 #' @examples
 #' \dontrun{
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_dendro <- load_data_dendrometry(path_to_fieldmapdb)
@@ -78,7 +78,7 @@ select_for_das_indicator <- function(data_to_select, grouping_vars) {
     ) %>%
     ungroup() %>%
     filter(.data$total_proportion > 0.9) %>%
-                      # == 1 drops some results due to rounding
+    # == 1 drops some results due to rounding
     select_at(grouping_vars)
 
   return(selected_groups)

@@ -25,7 +25,7 @@ of an individual tree during different measures.
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 data_dendro <-
@@ -33,3 +33,11 @@ data_dendro <-
 create_unique_tree_id(data_dendro)
 
 }
+\seealso{
+Other utils:
+\code{\link[=give_diamclass_5cm]{give_diamclass_5cm()}},
+\code{\link[=make_table_wide]{make_table_wide()}},
+\code{\link[=remove_last_commit_forresdat]{remove_last_commit_forresdat()}},
+\code{\link[=remove_table_forresdat]{remove_table_forresdat()}}
+}
+\concept{utils}

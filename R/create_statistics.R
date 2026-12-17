@@ -93,6 +93,7 @@
 #' )
 #'
 #' @export
+#' @family statistics
 #'
 #' @importFrom assertthat has_name
 #' @importFrom dplyr %>% distinct filter group_by_at left_join mutate select
@@ -103,18 +104,19 @@
 #' @importFrom rlang .data := sym
 #' @importFrom stats var
 #'
-create_statistics <-
-  function(
-    dataset, level = c("period", "forest_reserve"), variables,
-    include_year_range = FALSE, na_rm = FALSE,
-    interval_information =
-      suppressMessages(
-        read_csv2(system.file("extdata/class_data.csv", package = "forrescalc"))
-      )
-  ) {
+create_statistics <- function(
+  dataset, level = c("period", "forest_reserve"), variables,
+  include_year_range = FALSE, na_rm = FALSE,
+  interval_information =
+    suppressMessages(
+      read_csv2(system.file("extdata/class_data.csv", package = "forrescalc"))
+    )
+) {
 
-  if (has_name(dataset, "period") && length(unique(dataset$period)) > 1 &&
-      !"period" %in% c(level, variables)) {
+  if (
+    has_name(dataset, "period") && length(unique(dataset$period)) > 1 &&
+      !"period" %in% c(level, variables)
+  ) {
     warning(
       "Are you sure you don't want to include period in level? Your dataset has measurements in different periods." #nolint: line_length_linter
     )
@@ -197,9 +199,15 @@ create_statistics <-
       filter(!is.na(.data$value)) %>%
       right_join(
         dataset %>%
-          select(all_of(level), "variable", "logaritmic") %>%
+          select(
+            all_of(level), "variable", "logaritmic",
+            "year"[include_year_range & has_name(dataset, "year")]
+          ) %>%
           distinct(),
-        by = c(level, "variable", "logaritmic")
+        by = c(
+          level, "variable", "logaritmic",
+          "year"[include_year_range & has_name(dataset, "year")]
+        )
       )
   }
 

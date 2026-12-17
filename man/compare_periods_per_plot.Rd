@@ -57,3 +57,8 @@ compare_periods_per_plot(
 )
 
 }
+\seealso{
+Other statistics:
+\code{\link[=create_statistics]{create_statistics()}}
+}
+\concept{statistics}

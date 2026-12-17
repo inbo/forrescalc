@@ -16,13 +16,14 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
 #' calc_reg_plot_height(data_regeneration)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by n_distinct select summarise ungroup
 #' @importFrom rlang .data
@@ -49,9 +50,11 @@ calc_reg_plot_height <- function(data_regeneration) {
         sum(.data$approx_nr_regeneration) / unique(.data$plotarea_ha),
       approx_rubbing_damage_perc = pmin(
         sum(.data$rubbing_damage_number, na.rm = TRUE) * 100 /
-          sum(.data$nr_tmp, na.rm = TRUE), 100),
-      rubbing_damage_number = sum(.data$rubbing_damage_number, na.rm = TRUE),
+          sum(.data$nr_tmp, na.rm = TRUE),
+        100
+      ),
       not_na_rubbing = sum(!is.na(.data$rubbing_damage_number)),
+      rubbing_damage_number = sum(.data$rubbing_damage_number, na.rm = TRUE),
       interval =
         sum_intervals(
           var_min = .data$min_number_of_regeneration,
@@ -70,6 +73,12 @@ calc_reg_plot_height <- function(data_regeneration) {
         ifelse(
           .data$not_na_rubbing > 0,
           .data$approx_rubbing_damage_perc,
+          NA
+        ),
+      rubbing_damage_number_ha =
+        ifelse(
+          .data$not_na_rubbing > 0,
+          .data$rubbing_damage_number_ha,
           NA
         )
     ) %>%

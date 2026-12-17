@@ -35,7 +35,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -48,14 +48,14 @@
 #' calc_variables_tree_level(data_dendro, data_stems_calc)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom readr read_csv2
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% bind_rows filter group_by left_join mutate n select
-#' summarise ungroup
+#' @importFrom dplyr summarise ungroup
 #'
-calc_variables_tree_level <-
-  function(data_dendro, data_stems_calc) {
+calc_variables_tree_level <- function(data_dendro, data_stems_calc) {
 
   attributes <-
     compare_attributes(
@@ -63,12 +63,13 @@ calc_variables_tree_level <-
     )
   data_dendro1 <- data_dendro %>%
     select(
-      -"dbh_mm", -"nr_of_stems", -"calc_height_fm",
-      -"intact_snag", -"decaystage"
+      -"dbh_mm", -"calc_height_fm",
+      -"intact_snag", -"decaystage", -"alive_dead"
     ) %>%
     left_join(
       data_stems_calc %>%
-        group_by(.data$plot_id, .data$tree_measure_id, .data$period) %>%
+        group_by(.data$plot_id, .data$tree_measure_id, .data$period
+                 , .data$alive_dead) %>%
         summarise(
           nr_of_stems = n(),
           decaystage =
@@ -79,7 +80,8 @@ calc_variables_tree_level <-
               )
             ),
           intact_snag = max(.data$intact_snag),
-          calc_height_m = sum(.data$calc_height_m * .data$dbh_mm ^ 2 / 4) /
+          calc_height_m =
+            sum(.data$calc_height_m * .data$dbh_mm ^ 2 / 4) /
             sum(.data$dbh_mm ^ 2 / 4),
           dbh_mm = round(sqrt(sum(.data$dbh_mm ^ 2) / n())),
           basal_area_m2 = sum(.data$basal_area_m2),
@@ -100,18 +102,17 @@ calc_variables_tree_level <-
     mutate(
       individual = (.data$ind_sht_cop == 10 | .data$ind_sht_cop == 12)
     ) %>%
-    mutate(number_of_trees_alive_ha =
-             ifelse(
-               .data$alive_dead == 11,
-               .data$individual / .data$plotarea_ha,
-               0
-             ),
-           number_of_trees_dead_ha =
-             ifelse(
-               .data$alive_dead == 12,
-               .data$individual / .data$plotarea_ha,
-               0
-             )
+    mutate(
+      number_of_trees_alive_ha = ifelse(
+        .data$alive_dead == 11,
+        .data$individual / .data$plotarea_ha,
+        0
+      ),
+      number_of_trees_dead_ha = ifelse(
+        .data$alive_dead == 12,
+        .data$individual / .data$plotarea_ha,
+        0
+      )
     ) %>%
     select(-"individual")
 

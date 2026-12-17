@@ -12,6 +12,7 @@
 #' @return No value is returned, the tables are saved in the git repository.
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom assertthat has_name
 #' @importFrom dplyr arrange bind_rows left_join
@@ -30,7 +31,7 @@
 #' path_to_forresdat <- "xxx/forresdat"
 #' # if you don't have a local clone yet, make it:
 #' git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' # add path to metadata here
@@ -48,11 +49,11 @@
 #' )
 #' }
 #'
-from_access_to_forresdat <-
-  function(
-    database, tables, repo_path, metadata_path, push = FALSE, strict = TRUE,
-    branch = "develop"
-  ) {
+from_access_to_forresdat <- function(
+  database, tables, repo_path, metadata_path, push = FALSE, strict = TRUE,
+  branch = "develop"
+) {
+
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(
@@ -140,12 +141,12 @@ from_access_to_forresdat <-
         description =
           metadata_tables[
             !is.na(metadata_tables$Table) &
-              metadata_tables$Table == tablename_fd,
+            metadata_tables$Table == tablename_fd,
           ]$Description,
         extra_info =
           metadata_tables[
             !is.na(metadata_tables$Table) &
-              metadata_tables$Table == tablename_fd,
+            metadata_tables$Table == tablename_fd,
           ]$`Extra info`,
         source_database = sub("^.*\\/(.*)\\/.*\\.\\w*$", "\\1", database)
       )

@@ -60,12 +60,14 @@
 #' @examples
 #' library(forrescalc)
 #' library(dplyr)
-#' dendro_by_plot_species <-
-#'   read_forresdat_table(tablename = "dendro_by_plot_species") %>%
-#'   select(
-#'     -year, -plottype, -starts_with("survey_"), -data_processed,
-#'     -starts_with("game_")
-#'   )
+#' dendro_by_plot_species <- read_forresdat_table(
+#'   tablename = "dendro_by_plot_species"
+#' ) %>%
+#' select(
+#'   -plottype, -starts_with(c("survey_", "game", "r_", "dbh_min"))
+#'   , -contains(c("diam_min", "core_area", "year", "length"))
+#'   , -data_processed, -date_dendro, -vol_log_above40cm_m3_ha
+#' )
 #' add_zeros(
 #'   dataset = dendro_by_plot_species,
 #'   comb_vars = c("plot_id", "period", "species"),
@@ -85,20 +87,20 @@
 #' )
 #'
 #' @export
+#' @family retrieve forresdat
 #'
 #' @importFrom plyr .
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr %>% distinct inner_join mutate mutate_at right_join select
-#' vars
+#' @importFrom dplyr vars
 #' @importFrom tidyselect all_of matches
 #' @importFrom rlang .data ensyms
 #' @importFrom stats na.omit
 #'
-add_zeros <-
-  function(
-    dataset, comb_vars, grouping_vars, add_zero_no_na = NA,
-    remove_na_records_in_comb_vars = NA, defaults_to_na = NA
-  ) {
+add_zeros <- function(
+  dataset, comb_vars, grouping_vars, add_zero_no_na = NA,
+  remove_na_records_in_comb_vars = NA, defaults_to_na = NA
+) {
 
   assert_that(
     all(has_name(dataset, comb_vars)),
@@ -122,10 +124,9 @@ add_zeros <-
       is.logical(dataset[, add_zero_no_na]),
       msg = "variable add_zero_no_na should have a logical value (in dataset)"
     )
-    grouping_with_zeros <-
-      dataset %>%
-        select(all_of(c(grouping_vars, add_zero_no_na))) %>%
-        distinct()
+    grouping_with_zeros <- dataset %>%
+      select(all_of(c(grouping_vars, add_zero_no_na))) %>%
+      distinct()
     assert_that(
       nrow(grouping_with_zeros) ==
         nrow(
@@ -162,9 +163,15 @@ add_zeros <-
         "variables of defaults_to_na can not be variables of add_zero_no_na, as the latter already have a value (TRUE/FALSE), while defaults_to_na is meant to fill in NA instead of 0 for 'empty' variables" #nolint: line_length_linter
     )
   }
-  if (!all(sapply(dataset %>%
-                  select(-all_of(na.omit(c(comb_vars, grouping_vars,
-                                           add_zero_no_na)))), is.numeric))) {
+  if (
+    !all(
+      sapply(
+        dataset %>%
+          select(-all_of(na.omit(c(comb_vars, grouping_vars, add_zero_no_na)))),
+        is.numeric
+      )
+    )
+  ) {
     stop("All dataset columns whose names are not added to comb_vars, grouping_vars or add_zero_no_na, should be numeric")  #nolint
   }
 

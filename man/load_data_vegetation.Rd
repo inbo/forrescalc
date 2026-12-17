@@ -31,7 +31,7 @@ Dataframe with vegetation data, containing columns as
 \code{total_herb_cover}, \code{total_shrub_cover}, \code{total_tree_cover},
 \code{total_soildisturbance_game},
 \code{date_vegetation} (= date of vegetation survey),
-\code{year_main_survey} (= year of vegetation survey), ....
+\code{year} (= year of vegetation survey), ....
 }
 \description{
 This function queries the given database to retrieve data on vegetation
@@ -39,9 +39,20 @@ This function queries the given database to retrieve data on vegetation
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 load_data_vegetation(path_to_fieldmapdb)
 
 }
+\seealso{
+Other load:
+\code{\link[=load_data_deadwood]{load_data_deadwood()}},
+\code{\link[=load_data_dendrometry]{load_data_dendrometry()}},
+\code{\link[=load_data_herblayer]{load_data_herblayer()}},
+\code{\link[=load_data_regeneration]{load_data_regeneration()}},
+\code{\link[=load_data_shoots]{load_data_shoots()}},
+\code{\link[=load_height_models]{load_height_models()}},
+\code{\link[=load_plotinfo]{load_plotinfo()}}
+}
+\concept{load}

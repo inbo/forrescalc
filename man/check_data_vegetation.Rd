@@ -25,10 +25,24 @@ checks for missing data or wrong input.
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 check_data_vegetation(path_to_fieldmapdb)
 check_data_vegetation(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 
 }
+\seealso{
+Other check:
+\code{\link[=check_data_deadwood]{check_data_deadwood()}},
+\code{\link[=check_data_fmdb]{check_data_fmdb()}},
+\code{\link[=check_data_herblayer]{check_data_herblayer()}},
+\code{\link[=check_data_plotdetails]{check_data_plotdetails()}},
+\code{\link[=check_data_plots]{check_data_plots()}},
+\code{\link[=check_data_regeneration]{check_data_regeneration()}},
+\code{\link[=check_data_regspecies]{check_data_regspecies()}},
+\code{\link[=check_data_shoots]{check_data_shoots()}},
+\code{\link[=check_data_trees]{check_data_trees()}},
+\code{\link[=check_trees_evolution]{check_trees_evolution()}}
+}
+\concept{check}

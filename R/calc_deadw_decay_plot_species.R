@@ -11,7 +11,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -27,12 +27,14 @@
 #' calc_deadw_decay_plot_species(plotinfo, data_deadwood, data_dendro_calc)
 #'
 #' @export
+#' @family subfunction
 #'
 #' @importFrom dplyr %>% group_by select summarise ungroup
 #' @importFrom rlang .data
 #'
-calc_deadw_decay_plot_species <-
-  function(plotinfo, data_deadwood = NA, data_dendro_calc = NA) {
+calc_deadw_decay_plot_species <- function(
+  plotinfo, data_deadwood = NA, data_dendro_calc = NA
+) {
 
   if (is.data.frame(data_deadwood)) {
     attributes_dw <-
@@ -108,19 +110,19 @@ calc_deadw_decay_plot_species <-
       mutate(
         vol_log_m3_ha =
           ifelse(
-            is.na(.data$vol_log_m3_ha) & .data$survey_trees,
+            is.na(.data$vol_log_m3_ha) & .data$survey_deadw,
             0,
             .data$vol_log_m3_ha
           ),
         vol_dead_standing_m3_ha =
           ifelse(
-            is.na(.data$vol_dead_standing_m3_ha) & .data$survey_deadw,
+            is.na(.data$vol_dead_standing_m3_ha) & .data$survey_trees,
             0,
             .data$vol_dead_standing_m3_ha
           ),
         vol_bole_dead_m3_ha =
           ifelse(
-            is.na(.data$vol_bole_dead_m3_ha) & .data$survey_deadw,
+            is.na(.data$vol_bole_dead_m3_ha) & .data$survey_trees,
             0,
             .data$vol_bole_dead_m3_ha
           ),

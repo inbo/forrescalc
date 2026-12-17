@@ -28,7 +28,7 @@ which contain as a content the different dataframes.
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 
@@ -60,3 +60,10 @@ for (tablename in names(result_dendro)) {
 DBI::dbDisconnect(con)
 
 }
+\seealso{
+Other save:
+\code{\link[=from_access_to_forresdat]{from_access_to_forresdat()}},
+\code{\link[=save_results_csv]{save_results_csv()}},
+\code{\link[=save_results_forresdat]{save_results_forresdat()}}
+}
+\concept{save}

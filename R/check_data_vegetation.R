@@ -12,13 +12,14 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' check_data_vegetation(path_to_fieldmapdb)
 #' check_data_vegetation(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
@@ -37,6 +38,7 @@ check_data_vegetation <- function(database, forest_reserve = "all") {
     "SELECT v.IDPlots As plot_id,
       qPlotType.Value3 AS plottype,
       pd.ForestReserve AS forest_reserve,
+      pd.Survey_Vegetation_YN AS survey_veg,
       v.ID AS subplot_id,
       v.Date AS date_,
       v.Fieldteam AS fieldteam,
@@ -66,6 +68,8 @@ check_data_vegetation <- function(database, forest_reserve = "all") {
   dbDisconnect(con)
 
   incorrect_vegetation <- data_vegetation %>%
+    filter(.data$survey_veg == 10) %>%
+    select(-"survey_veg") %>%
     group_by(.data$forest_reserve, .data$period, .data$plottype) %>%
     mutate(
       forrest_reserve_date = median(.data$date)

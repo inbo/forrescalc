@@ -17,8 +17,9 @@
 #'
 #' @noRd
 #'
-sum_intervals <-
-  function(var_min, var_max, transformation = NA, na_rm = FALSE) {
+sum_intervals <- function(
+  var_min, var_max, transformation = NA, na_rm = FALSE
+) {
 
   if (na_rm) {
     var_min <- var_min[!is.na(var_min)]

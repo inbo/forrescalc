@@ -20,7 +20,7 @@
 #' @examples
 #' \dontrun{
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -38,7 +38,7 @@
 #'
 #' @importFrom assertthat assert_that
 #' @importFrom dplyr %>% distinct filter group_by inner_join left_join mutate n
-#' select summarise ungroup
+#' @importFrom dplyr select summarise ungroup
 #' @importFrom readr read_delim
 #' @importFrom rlang .data
 #' @importFrom tidyr pivot_wider
@@ -119,12 +119,11 @@ calc_das_indicator <- function(data_dendro_calc, na_rm = FALSE) {
     ) %>%
     group_by(.data$forest_reserve) %>%
     mutate(
-      d_res =
-        (sum(.data$basal_area_m2_ha_2) / sum(.data$basal_area_m2_ha_1)) ^
-           (1 / (.data$year_2 - .data$year_1)) - 1,
+      d_res = (sum(.data$basal_area_m2_ha_2) / sum(.data$basal_area_m2_ha_1)) ^
+        (1 / (.data$year_2 - .data$year_1)) - 1,
       d_group =
         (.data$basal_area_proportion_2 / .data$basal_area_proportion_1) ^
-           (1 / (.data$year_2 - .data$year_1)) - 1
+        (1 / (.data$year_2 - .data$year_1)) - 1
     ) %>%
     ungroup()
 

@@ -9,17 +9,21 @@ allowed:
       Maintainer: 'Els Lommelen <els.lommelen@inbo.be>'
 
       New submission
+  - motivation: False positive check by CRAN
+    value: "checking CRAN incoming feasibility ... NOTE\nMaintainer: 'Els Lommelen
+      <els.lommelen@inbo.be>'\n\nNew submission\n\nFound the following (possibly)
+      invalid ROR IDs:\n  ID: 00j54wy13\t(from: DESCRIPTION)"
 required:
 - CITATION
 - DESCRIPTION
 - R CMD check
 - checklist
-- codemeta
 - documentation
 - filename conventions
 - folder conventions
 - license
 - lintr
+- organisation
 - repository secret
 - spelling
 spelling:
@@ -27,3 +31,5 @@ spelling:
   ignore:
   - .github
   - LICENSE.md
+pak: []
+gha_install: []

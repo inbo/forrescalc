@@ -46,6 +46,7 @@
 #' )
 #'
 #' @export
+#' @family statistics
 #'
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr %>% all_vars any_vars bind_rows filter filter_at
@@ -55,8 +56,10 @@
 #' @importFrom tidyselect all_of matches
 #' @importFrom rlang .data
 #'
-compare_periods_per_plot <-
-  function(dataset, measure_vars, replace_na_in_vars = NA) {
+compare_periods_per_plot <- function(
+  dataset, measure_vars, replace_na_in_vars = NA
+) {
+
   assert_that(
     all(c("period", "plot_id") %in% names(dataset)),
     msg = "Dataset must contain the columns period and plot_id."

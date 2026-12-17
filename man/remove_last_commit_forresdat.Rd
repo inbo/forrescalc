@@ -33,3 +33,11 @@ remove_last_commit_forresdat(repo_path = path_to_forresdat)
 }
 
 }
+\seealso{
+Other utils:
+\code{\link[=create_unique_tree_id]{create_unique_tree_id()}},
+\code{\link[=give_diamclass_5cm]{give_diamclass_5cm()}},
+\code{\link[=make_table_wide]{make_table_wide()}},
+\code{\link[=remove_table_forresdat]{remove_table_forresdat()}}
+}
+\concept{utils}

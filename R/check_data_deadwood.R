@@ -11,13 +11,14 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' check_data_deadwood(path_to_fieldmapdb)
 #' check_data_deadwood(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom rlang .data
 #' @importFrom dplyr %>% filter group_by left_join mutate select summarise
@@ -91,18 +92,18 @@ check_data_deadwood <- function(database, forest_reserve = "all") {
         ),
       field_alive_dead = ifelse(.data$alive_dead == 11, "tree alive", NA),
       field_decay_stage = ifelse(is.na(.data$decay_stage), "missing", NA),
-      field_decay_stage =
-        ifelse(
-          !.data$decay_stage %in% c(10, 11, 12, 13, 14, 15, 16) &
-            !is.na(.data$decay_stage),
-          "not in lookuplist",
-          .data$field_decay_stage),
-      field_decay_stage =
-        ifelse(
-          .data$decay_stage == 16 & .data$alive_dead == 12 &
-            !is.na(.data$decay_stage) & !is.na(.data$alive_dead),
-          "tree not alive",
-          .data$field_decay_stage)
+      field_decay_stage = ifelse(
+        !.data$decay_stage %in% c(10, 11, 12, 13, 14, 15, 16) &
+          !is.na(.data$decay_stage),
+        "not in lookuplist",
+        .data$field_decay_stage
+      ),
+      field_decay_stage = ifelse(
+        .data$decay_stage == 16 & .data$alive_dead == 12 &
+          !is.na(.data$decay_stage) & !is.na(.data$alive_dead),
+        "tree not alive",
+        .data$field_decay_stage
+      )
     ) %>%
     pivot_longer(
       cols = c(starts_with("field_")),
