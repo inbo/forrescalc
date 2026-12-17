@@ -14,7 +14,6 @@
 # variable to the system (to have it also available in software other than R).
 # (After setting, restart RStudio to make the environmental variable available!)
 
-library(tidyverse)
 library(forrescalc)
 
 path_to_fieldmap <-

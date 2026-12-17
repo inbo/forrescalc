@@ -41,7 +41,11 @@ Imports:
     tidyr (>= 1.0.0),
     tidyselect (>= 1.0.0),
     tools
-Suggests: 
+Suggests:
+    dbplyr,
+    ggplot2,
+    googledrive,
+    kableExtra,
     knitr,
     rmarkdown,
     testthat,
