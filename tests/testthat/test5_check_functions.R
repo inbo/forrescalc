@@ -741,9 +741,8 @@ test_that("check_data_trees(): check data on coppice and dead", {
 
 
 # check_trees_evolution
-expect_warning(
-  check_evol <- check_trees_evolution(path_to_testdb),
-  "Detected an unexpected many-to-many relationship between `x` and `y`"
+expect_no_warning(
+  check_evol <- check_trees_evolution(path_to_testdb)
 )
 check_evol <- check_evol[grepl("2$", check_evol$period), ]
 test_that("check_trees_evolution(): check double in old_id", {
