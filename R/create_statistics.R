@@ -173,7 +173,7 @@ create_statistics <- function(
               ((!!var_max - !!var_min) / (2 * 1.96)) ^ 2
             )
         ) %>%
-        nest("{variab}" := c(.data$value, .data$variance, .data$logaritmic)) %>%  # nolint: object_name_linter
+        nest("{variab}" := c("value", "variance", "logaritmic")) %>%  # nolint: object_name_linter
         select(-!!var_min, -!!var_max)
     } else {
       dataset <- dataset %>%
@@ -183,7 +183,7 @@ create_statistics <- function(
           variance = NA
         ) %>%
         select(-!!sym(variab)) %>%
-        nest("{variab}" := c(.data$value, .data$variance, .data$logaritmic))  # nolint: object_name_linter
+        nest("{variab}" := c("value", "variance", "logaritmic"))  # nolint: object_name_linter
     }
   }
 
@@ -193,7 +193,7 @@ create_statistics <- function(
       "year"[include_year_range & has_name(dataset, "year")]
     ) %>%
     pivot_longer(cols = all_of(variables), names_to = "variable") %>%
-    unnest(cols = .data$value)
+    unnest(cols = "value")
   if (na_rm) {
     dataset <- dataset %>%
       filter(!is.na(.data$value)) %>%
@@ -212,7 +212,7 @@ create_statistics <- function(
   }
 
   statistics <- dataset %>%
-    group_by_at(vars(c(level, "variable"))) %>%
+    group_by_at(vars(c(all_of(level), "variable"))) %>%
     summarise(
       n_obs = n(),
       mean = mean(.data$value),
@@ -234,7 +234,7 @@ create_statistics <- function(
     if (has_name(dataset, "year")) {
       if (!"year" %in% level) {
         statistics <- dataset %>%
-          group_by_at(vars(level)) %>%
+          group_by_at(vars(all_of(level))) %>%
           summarise(
             min_year = min(.data$year),
             max_year = max(.data$year)
