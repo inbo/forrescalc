@@ -4,6 +4,8 @@
 #' `load_data_dendrometry()`) the diameters, height, decay stage and info on
 #' intact/snag from coppice trees by their separate stems given in the shoot
 #' data (result from function `load_data_shoots()`).
+#' It additionally calculates some additional values: `subcircle`,
+#' `subcirclearea_ha` and `plotarea_ha`.
 #'
 #' @param extra_variables Should additional variables such as `iufro_hght`,
 #' `iufro_vital`, `iufro_socia`, `remark` and `common_remark` be added?
@@ -85,12 +87,58 @@ compose_stem_data <- function(
     mutate(
       dbh_class_5cm = give_diamclass_5cm(.data$dbh_mm),
       basal_area_m2 = pi * (.data$dbh_mm / 2000) ^ 2,
+      subcircle =
+        ifelse(
+          .data$alive_dead == 11 & .data$dbh_mm >= .data$dbh_min_a4_alive,
+          "A4",
+          ifelse(
+            .data$alive_dead == 12 & .data$dbh_mm >= .data$dbh_min_a4_dead,
+            "A4",
+            "A3"
+          )
+        ),
+      subcirclearea_ha =
+        ifelse(
+          .data$subcircle == "A4",
+          (pi * .data$r_A4 ^ 2) / 10000,
+          (pi * .data$r_A3 ^ 2) / 10000
+        ),
+      plotarea_ha =
+        ifelse(
+          .data$plottype == "CP",
+          .data$subcirclearea_ha,
+          NA
+        ),
+      plotarea_ha =
+        ifelse(
+          .data$plottype == "CA",
+          (.data$length_core_area_m * .data$width_core_area_m) / 10000,
+          .data$plotarea_ha
+        ),
+      plotarea_ha =
+        ifelse(
+          .data$plottype == "CA" & is.na(.data$plotarea_ha),
+          .data$core_area_ha,
+          .data$plotarea_ha
+        ),
+      plotarea_ha =
+        ifelse(
+          is.na(.data$plotarea_ha),
+          .data$totalplotarea_ha,
+          .data$plotarea_ha
+        ),
       alive_dead =
         ifelse(is.na(.data$alive_dead_shoots),
                .data$alive_dead, .data$alive_dead_shoots)
     ) %>%
     relocate("shoot_measure_id", .after = "old_id") %>%
-    relocate(all_of(c("dbh_class_5cm", "basal_area_m2")), .after = "decaystage")
+    relocate(
+      all_of(c("dbh_class_5cm", "basal_area_m2")), .after = "decaystage"
+    ) %>%
+    relocate("plotarea_ha", .after = "totalplotarea_ha") %>%
+    relocate(
+      c("subcircle", "subcirclearea_ha"), .before = "r_A1"
+    )
 
   if (
     has_name(

@@ -56,8 +56,6 @@ load_data_dendrometry <- function(
         Trees.Remark AS remark, Trees.CommonRemark AS common_remark",
       ""
     )
-  # in the below query, 'default values for columns are added to set the columns
-  # in the correct order, they are overwritten later in the R script
   query_dendro <-
     "SELECT pd.ForestReserve AS forest_reserve,
         Plots.ID AS plot_id,
@@ -67,7 +65,6 @@ load_data_dendrometry <- function(
         pd.Date_Dendro_%1$deSet AS date_dendro,
         IIf(Plots.Area_ha IS NULL, Plots.Area_m2 / 10000, Plots.Area_ha)
           AS totalplotarea_ha,
-        0.0 AS plotarea_ha,
         Trees.ID AS tree_measure_id,
         Trees.OldID AS old_id,
         Trees.Species AS species,
@@ -80,8 +77,6 @@ load_data_dendrometry <- function(
         Trees.DecayStage AS decaystage,
         cvr.Value3 AS crown_volume_reduction,
         blr.Value3 AS branch_length_reduction %4$s,
-        0 AS subcircle,
-        0.0 AS subcirclearea_ha,
         pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
         pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3_alive,
         pd.TresHoldDBH_Trees_A3_dead AS dbh_min_a3_dead,
@@ -109,7 +104,6 @@ load_data_dendrometry <- function(
         pd.Date_Dendro_1986 AS date_dendro,
         IIf(Plots.Area_ha IS NULL, Plots.Area_m2 / 10000, Plots.Area_ha)
           AS totalplotarea_ha,
-        0.0 AS plotarea_ha,
         Trees.ID AS tree_measure_id,
         Trees.OldID AS old_id,
         Trees.Species AS species,
@@ -122,8 +116,6 @@ load_data_dendrometry <- function(
         Trees.DecayStage AS decaystage,
         cvr.Value3 AS crown_volume_reduction,
         blr.Value3 AS branch_length_reduction %2$s,
-        0 AS subcircle,
-        0.0 AS subcirclearea_ha,
         pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
         pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3_alive,
         pd.TresHoldDBH_Trees_A3_dead AS dbh_min_a3_dead,
@@ -166,47 +158,7 @@ load_data_dendrometry <- function(
   data_dendro <- data_dendro %>%
     mutate(
       year =
-        as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5)),
-      subcircle =
-        ifelse(
-          .data$alive_dead == 11 & .data$dbh_mm >= .data$dbh_min_a4_alive,
-          "A4",
-          ifelse(
-            .data$alive_dead == 12 & .data$dbh_mm >= .data$dbh_min_a4_dead,
-            "A4",
-            "A3"
-          )
-        ),
-      subcirclearea_ha =
-        ifelse(
-          .data$subcircle == "A4",
-          (pi * .data$r_A4 ^ 2) / 10000,
-          (pi * .data$r_A3 ^ 2) / 10000
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CP",
-          .data$subcirclearea_ha,
-          NA
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CA",
-          (.data$length_core_area_m * .data$width_core_area_m) / 10000,
-          .data$plotarea_ha
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CA" & is.na(.data$plotarea_ha),
-          .data$core_area_ha,
-          .data$plotarea_ha
-        ),
-      plotarea_ha =
-        ifelse(
-          is.na(.data$plotarea_ha),
-          .data$totalplotarea_ha,
-          .data$plotarea_ha
-        )
+        as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5))
     )
 
   attr(data_dendro, "database") <-

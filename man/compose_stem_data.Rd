@@ -35,6 +35,8 @@ This function replaces in the given dendrometric data (result from function
 \code{load_data_dendrometry()}) the diameters, height, decay stage and info on
 intact/snag from coppice trees by their separate stems given in the shoot
 data (result from function \code{load_data_shoots()}).
+It additionally calculates some additional values: \code{subcircle},
+\code{subcirclearea_ha} and \code{plotarea_ha}.
 }
 \examples{
 library(forrescalc)
