@@ -84,7 +84,10 @@ compose_stem_data <- function(
     ) %>%
     mutate(
       dbh_class_5cm = give_diamclass_5cm(.data$dbh_mm),
-      basal_area_m2 = pi * (.data$dbh_mm / 2000) ^ 2
+      basal_area_m2 = pi * (.data$dbh_mm / 2000) ^ 2,
+      alive_dead =
+        ifelse(is.na(.data$alive_dead_shoots),
+               .data$alive_dead, .data$alive_dead_shoots)
     ) %>%
     relocate("shoot_measure_id", .after = "old_id") %>%
     relocate(all_of(c("dbh_class_5cm", "basal_area_m2")), .after = "decaystage")
