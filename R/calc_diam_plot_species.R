@@ -70,7 +70,8 @@ calc_diam_plot_species <- function(data_stems_calc, data_deadwood, plotinfo) {
       data_deadwood %>%
         group_by(
           .data$plottype, .data$plot_id, .data$year, .data$period,
-          .data$species, .data$dbh_class_5cm
+          .data$species, .data$dbh_class_5cm, .data$diam_min_a4_log,
+          .data$diam_min_core_area_log
         ) %>%
         summarise(
           vol_log_m3_ha = sum(.data$calc_volume_m3 / .data$plotarea_ha)
@@ -93,13 +94,22 @@ calc_diam_plot_species <- function(data_stems_calc, data_deadwood, plotinfo) {
         "stem_number_alive_ha":"vol_bole_dead_m3_ha",
         ~ ifelse(is.na(.x) & survey_trees, 0, .x)
       ),
+      treshold = ifelse(
+        .data$plottype == "CP",
+        .data$diam_min_a4_log,
+        .data$diam_min_core_area_log
+      ),
       vol_log_m3_ha =
         ifelse(
-          is.na(.data$vol_log_m3_ha) & .data$survey_deadw,
+          is.na(.data$vol_log_m3_ha) & .data$survey_deadw &
+            as.numeric(.data$dbh_class_5cm) * 50 >= .data$treshold,
           0, .data$vol_log_m3_ha
         ),
       survey_trees = NULL,
-      survey_deadw = NULL
+      survey_deadw = NULL,
+      diam_min_a4_log = NULL,
+      diam_min_core_area_log = NULL,
+      treshold = NULL
     )
 
   attr(by_diam_plot_species, "database") <- attributes[["attr_database"]]

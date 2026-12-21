@@ -18,6 +18,7 @@ test_that("output columns load_data_deadwood()", {
       "calc_volume_m3", "calc_length_m", "total_length_m",
       "min_diam_mm", "max_diam_mm", "dbh_class_5cm",
       "r_A1", "r_A2", "r_A3", "r_A4",
+      "diam_min_a4_log", "diam_min_core_area_log",
       "length_core_area_m", "width_core_area_m", "core_area_ha"
     )
   )
@@ -33,6 +34,7 @@ test_that("output columns load_data_deadwood()", {
       "min_diam_mm", "max_diam_mm", "dbh_class_5cm",
       "remark", "common_remark",
       "r_A1", "r_A2", "r_A3", "r_A4",
+      "diam_min_a4_log", "diam_min_core_area_log",
       "length_core_area_m", "width_core_area_m", "core_area_ha"
     )
   )

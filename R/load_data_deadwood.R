@@ -71,6 +71,8 @@ load_data_deadwood <- function(
       Deadw_Diam.max_diam_mm,
       0 AS dbh_class_5cm %4$s,
       pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
+      pd.TresHoldDiam_Deadwood_A4 AS diam_min_a4_log,
+      pd.TresHoldDiam_Deadwood_CoreArea AS diam_min_core_area_log,
       pd.LengthCoreArea_m AS length_core_area_m,
       pd.WidthCoreArea_m AS width_core_area_m,
       pd.Area_ha AS core_area_ha
