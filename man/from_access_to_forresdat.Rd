@@ -45,6 +45,8 @@ This function loads one or more tables from the access database
 (or an SQLite database) and saves them in the git repository \code{forresdat}.
 Table names in camel case in the database are renamed to snake case before
 saving in \code{forresdat}.
+For table names containing 2 capitals, an underscore is placed behind the
+2 capitals (and not before).
 }
 \examples{
 \dontrun{

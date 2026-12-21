@@ -4,6 +4,8 @@
 #' (or an SQLite database) and saves them in the git repository `forresdat`.
 #' Table names in camel case in the database are renamed to snake case before
 #' saving in `forresdat`.
+#' For table names containing 2 capitals, an underscore is placed behind the
+#' 2 capitals (and not before).
 #'
 #' @param tables vector with table names of tables that should be moved
 #' @inheritParams load_data_dendrometry
@@ -74,8 +76,11 @@ from_access_to_forresdat <- function(
       table <- table %>%
         arrange(.data$ID)
     }
-    tablename_fd <-
-      gsub("^(q?)_", "\\1", tolower(gsub("([A-Z])", "_\\1", tablename_fm)))
+    tablename_fd <- gsub("([A-Z][A-Z])", "\\1_", tablename_fm)
+    tablename_fd <- gsub(
+      "^(q?)_", "\\1",
+      tolower(gsub("([a-z])([A-Z])([a-z])", "\\1_\\2\\3", tablename_fd))
+    )
     if (tablename_fd %in% resources(package)) {
       colnames_forresdat <- colnames(read_resource(package, tablename_fd))
       table <-
