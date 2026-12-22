@@ -87,6 +87,9 @@ compose_stem_data <- function(
     mutate(
       dbh_class_5cm = give_diamclass_5cm(.data$dbh_mm),
       basal_area_m2 = pi * (.data$dbh_mm / 2000) ^ 2,
+      alive_dead =
+        ifelse(is.na(.data$alive_dead_shoots),
+               .data$alive_dead, .data$alive_dead_shoots),
       subcircle =
         ifelse(
           .data$alive_dead == 11 & .data$dbh_mm >= .data$dbh_min_a4_alive,
@@ -126,10 +129,7 @@ compose_stem_data <- function(
           is.na(.data$plotarea_ha),
           .data$totalplotarea_ha,
           .data$plotarea_ha
-        ),
-      alive_dead =
-        ifelse(is.na(.data$alive_dead_shoots),
-               .data$alive_dead, .data$alive_dead_shoots)
+        )
     ) %>%
     relocate("shoot_measure_id", .after = "old_id") %>%
     relocate(
