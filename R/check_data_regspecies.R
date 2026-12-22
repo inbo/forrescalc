@@ -146,6 +146,12 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
         ),
       field_game_damage_number =
         ifelse(
+          is.na(.data$field_game_damage_number) & .data$game_impact_reg == 10 &
+            .data$game_damage_number < 0,
+          "negative value", .data$field_game_damage_number
+        ),
+      field_game_damage_number =
+        ifelse(
           !is.na(.data$game_damage_number) & .data$game_impact_reg == 20,
           "unexpected (not missing)", .data$field_game_damage_number
         )
