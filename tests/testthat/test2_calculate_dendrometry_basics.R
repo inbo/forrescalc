@@ -100,8 +100,7 @@ test_that("output columns compose_stem_data()", {
       "dbh_min_a3_alive", "dbh_min_a3_dead",
       "dbh_min_a4_alive", "dbh_min_a4_dead",
       "dbh_min_core_area", "dbh_min_core_area_dead",
-      "length_core_area_m", "width_core_area_m", "core_area_ha",
-      "alive_dead_shoots")
+      "length_core_area_m", "width_core_area_m", "core_area_ha")
   )
 
   expect_equal(
@@ -122,7 +121,6 @@ test_that("output columns compose_stem_data()", {
       "dbh_min_a3_alive", "dbh_min_a3_dead",
       "dbh_min_a4_alive", "dbh_min_a4_dead",
       "dbh_min_core_area", "dbh_min_core_area_dead",
-      "length_core_area_m", "width_core_area_m", "core_area_ha",
-      "alive_dead_shoots")
+      "length_core_area_m", "width_core_area_m", "core_area_ha")
   )
 })

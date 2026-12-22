@@ -90,6 +90,7 @@ compose_stem_data <- function(
       alive_dead =
         ifelse(is.na(.data$alive_dead_shoots),
                .data$alive_dead, .data$alive_dead_shoots),
+      alive_dead_shoots = NULL,
       subcircle =
         ifelse(
           .data$alive_dead == 11 & .data$dbh_mm >= .data$dbh_min_a4_alive,
