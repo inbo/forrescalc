@@ -8,10 +8,17 @@ data_deadwood <- load_data_deadwood(path_to_fieldmapdb)
 data_shoots <- load_data_shoots(path_to_fieldmapdb)
 height_model <- load_height_models()
 plotinfo <- load_plotinfo(path_to_fieldmapdb)
-results_dendrometry <-
+expect_no_warning(
+  results_dendrometry <-
+    calculate_dendrometry(
+      data_dendro, data_deadwood, data_shoots, height_model, plotinfo
+    )
+)
+expect_no_message(
   calculate_dendrometry(
     data_dendro, data_deadwood, data_shoots, height_model, plotinfo
   )
+)
 
 test_that("output columns dendro_by_plot", {
   expect_equal(
@@ -76,15 +83,19 @@ test_that("output columns deadw_by_decay_plot_species", {
 })
 
 test_that("output columns compose_stem_data()", {
-  stem_data <- compose_stem_data(data_dendro, data_shoots)
+  expect_no_warning(
+    stem_data <- compose_stem_data(data_dendro, data_shoots)
+  )
   data_dendro_extra <-
     load_data_dendrometry(path_to_fieldmapdb, extra_variables = TRUE)
   data_shoots_extra <-
     load_data_shoots(path_to_fieldmapdb, extra_variables = TRUE)
-  stem_data_extra <-
-    compose_stem_data(
-      data_dendro_extra, data_shoots_extra, extra_variables = TRUE
-    )
+  expect_no_message(
+    stem_data_extra <-
+      compose_stem_data(
+        data_dendro_extra, data_shoots_extra, extra_variables = TRUE
+      )
+  )
   expect_equal(
     colnames(stem_data),
     c("forest_reserve", "plot_id", "plottype",

@@ -4,7 +4,10 @@ path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 
 data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
-results_regeneration <- calculate_regeneration(data_regeneration)
+expect_no_warning(
+  results_regeneration <- calculate_regeneration(data_regeneration)
+)
+expect_no_message(calculate_regeneration(data_regeneration))
 
 test_that("output columns reg_by_plot", {
   expect_equal(

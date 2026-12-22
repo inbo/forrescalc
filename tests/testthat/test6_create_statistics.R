@@ -22,6 +22,24 @@ variables_for_statistics <- dataset %>%
   select(contains(c("tree", "vol")), -contains(c("survey", "40"))) |>
   names()
 
+test_that("create_statistics(): warning or message?", {
+  expect_no_warning(
+    create_statistics(
+      dataset = dataset,
+      level = c("period", "forest_reserve"),
+      variables = c("number_of_trees_ha", "vol_alive_m3_ha"),
+      include_year_range = TRUE
+    )
+  )
+  expect_no_message(
+    create_statistics(
+      dataset = dataset,
+      level = c("period", "forest_reserve"),
+      variables = c("number_of_trees_ha", "vol_alive_m3_ha"),
+      include_year_range = TRUE
+    )
+  )
+})
 test_that("create_statistics(): check result", {
   expect_equal(
     create_statistics(

@@ -4,9 +4,13 @@ path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 
 test_that("output columns load_data_deadwood()", {
-  data_deadwood <- load_data_deadwood(path_to_fieldmapdb)
-  data_deadwood_extra <-
-    load_data_deadwood(path_to_fieldmapdb, extra_variables = TRUE)
+  expect_no_warning(
+    data_deadwood <- load_data_deadwood(path_to_fieldmapdb)
+  )
+  expect_no_message(
+    data_deadwood_extra <-
+      load_data_deadwood(path_to_fieldmapdb, extra_variables = TRUE)
+  )
   expect_equal(
     colnames(data_deadwood),
     c(
@@ -41,9 +45,13 @@ test_that("output columns load_data_deadwood()", {
 })
 
 test_that("output columns load_data_dendrometry()", {
-  data_dendro <- load_data_dendrometry(path_to_fieldmapdb)
-  data_dendro_extra <-
-    load_data_dendrometry(path_to_fieldmapdb, extra_variables = TRUE)
+  expect_no_warning(
+    data_dendro <- load_data_dendrometry(path_to_fieldmapdb)
+  )
+  expect_no_message(
+    data_dendro_extra <-
+      load_data_dendrometry(path_to_fieldmapdb, extra_variables = TRUE)
+  )
   expect_equal(
     colnames(data_dendro),
     c(
@@ -84,7 +92,10 @@ test_that("output columns load_data_dendrometry()", {
 })
 
 test_that("output columns load_data_herblayer()", {
-  data_herblayer <- load_data_herblayer(path_to_fieldmapdb)
+  expect_no_warning(
+    data_herblayer <- load_data_herblayer(path_to_fieldmapdb)
+  )
+  expect_no_message(load_data_herblayer(path_to_fieldmapdb))
   expect_equal(
     colnames(data_herblayer),
     c(
@@ -99,7 +110,10 @@ test_that("output columns load_data_herblayer()", {
 })
 
 test_that("output columns load_data_regeneration()", {
-  data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
+  expect_no_warning(
+    data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
+  )
+  expect_no_message(load_data_regeneration(path_to_fieldmapdb))
   expect_equal(
     colnames(data_regeneration),
     c(
@@ -118,9 +132,13 @@ test_that("output columns load_data_regeneration()", {
 })
 
 test_that("output columns load_data_shoots()", {
-  data_shoots <- load_data_shoots(path_to_fieldmapdb)
-  data_shoots_extra <-
-    load_data_shoots(path_to_fieldmapdb, extra_variables = TRUE)
+  expect_no_warning(
+    data_shoots <- load_data_shoots(path_to_fieldmapdb)
+  )
+  expect_no_message(
+    data_shoots_extra <-
+      load_data_shoots(path_to_fieldmapdb, extra_variables = TRUE)
+  )
   expect_equal(
     colnames(data_shoots),
     c(
@@ -140,7 +158,10 @@ test_that("output columns load_data_shoots()", {
 })
 
 test_that("output columns load_data_vegetation()", {
-  data_vegetation <- load_data_vegetation(path_to_fieldmapdb)
+  expect_no_warning(
+    data_vegetation <- load_data_vegetation(path_to_fieldmapdb)
+  )
+  expect_no_message(load_data_vegetation(path_to_fieldmapdb))
   expect_equal(
     colnames(data_vegetation),
     c(
@@ -166,7 +187,10 @@ test_that("output columns load_data_vegetation()", {
 })
 
 test_that("output columns load_plotinfo()", {
-  plotinfo <- load_plotinfo(path_to_fieldmapdb)
+  expect_no_warning(
+    plotinfo <- load_plotinfo(path_to_fieldmapdb)
+  )
+  expect_no_message(load_plotinfo(path_to_fieldmapdb))
   expect_equal(
     colnames(plotinfo),
     c(
@@ -185,7 +209,9 @@ test_that("output columns load_plotinfo()", {
 })
 
 test_that("output columns load_height_models()", {
-  height_models <- load_height_models()
+  expect_no_warning(
+    height_models <- load_height_models()
+  )
   expect_equal(
     colnames(height_models),
     c("forest_reserve", "plottype", "period", "species", "model", "P1", "P2")

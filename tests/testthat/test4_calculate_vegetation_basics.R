@@ -5,7 +5,10 @@ path_to_fieldmapdb <-
 
 data_vegetation <- load_data_vegetation(path_to_fieldmapdb)
 data_herblayer <- load_data_herblayer(path_to_fieldmapdb)
-results_vegetation <- calculate_vegetation(data_vegetation, data_herblayer)
+expect_no_warning(
+  results_vegetation <- calculate_vegetation(data_vegetation, data_herblayer)
+)
+expect_no_message(calculate_vegetation(data_vegetation, data_herblayer))
 
 test_that("output columns veg_by_plot", {
   expect_equal(

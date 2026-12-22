@@ -6,7 +6,10 @@ path_to_testdb <-
 library(tibble)
 
 # check_data_deadwood
-check_deadwood <- check_data_deadwood(path_to_testdb)
+expect_no_warning(
+  check_deadwood <- check_data_deadwood(path_to_testdb)
+)
+expect_no_message(check_data_deadwood(path_to_testdb))
 check_deadwood <- check_deadwood[check_deadwood$period == 1, ]
 test_that("check_data_deadwood(): check max_diameter_mm", {
   expect_equal(
@@ -76,7 +79,10 @@ test_that("check_data_deadwood(): check decay_stage", {
 
 
 # check_data_herblayer
-check_herblayer <- check_data_herblayer(path_to_testdb)
+expect_no_warning(
+  check_herblayer <- check_data_herblayer(path_to_testdb)
+)
+expect_no_message(check_data_herblayer(path_to_testdb))
 check_herblayer <- check_herblayer[check_herblayer$period == 1, ]
 test_that("check_data_herblayer(): check coverage_id", {
   expect_equal(
@@ -131,7 +137,10 @@ test_that("check_data_herblayer(): check browse_index", {
 })
 
 # check_data_plotdetails
-check_plotdetails <- check_data_plotdetails(path_to_testdb)
+expect_no_warning(
+  check_plotdetails <- check_data_plotdetails(path_to_testdb)
+)
+expect_no_message(check_data_plotdetails(path_to_testdb))
 check_plotdetails <- check_plotdetails[check_plotdetails$period == 1, ]
 test_that("check_data_plotdetails(): check missing data CP", {
   expect_equal(
@@ -180,7 +189,10 @@ test_that("check_data_plotdetails(): check deviating date", {
 
 
 # check_data_plots
-check_plots <- check_data_plots(path_to_testdb)
+expect_no_warning(
+  check_plots <- check_data_plots(path_to_testdb)
+)
+expect_no_message(check_data_plots(path_to_testdb))
 test_that("check_data_plots(): check plottype_id", {
   expect_equal(
     check_plots[check_plots$plot_id == c(40, 50), ],
@@ -195,7 +207,10 @@ test_that("check_data_plots(): check plottype_id", {
 
 
 # check_data_regeneration
-check_regeneration <- check_data_regeneration(path_to_testdb)
+expect_no_warning(
+  check_regeneration <- check_data_regeneration(path_to_testdb)
+)
+expect_no_message(check_data_regeneration(path_to_testdb))
 check_regeneration <- check_regeneration[check_regeneration$period == 1, ]
 test_that("check_data_regeneration(): check missing data", {
   expect_equal(
@@ -227,7 +242,10 @@ test_that("check_data_regeneration(): check deviating date", {
 
 
 # check_data_regspecies
-check_regspecies <- check_data_regspecies(path_to_testdb)
+expect_no_warning(
+  check_regspecies <- check_data_regspecies(path_to_testdb)
+)
+expect_no_message(check_data_regspecies(path_to_testdb))
 check_regspecies1 <- check_regspecies[check_regspecies$period == 1, ]
 check_regspecies3 <- check_regspecies[check_regspecies$period == 3, ]
 test_that("check_data_regspecies(): check heightclass", {
@@ -361,7 +379,10 @@ test_that("check_data_regspecies(): check game_damage_number", {
 
 
 # check_data_vegetation
-check_vegetation <- check_data_vegetation(path_to_testdb)
+expect_no_warning(
+  check_vegetation <- check_data_vegetation(path_to_testdb)
+)
+expect_no_message(check_data_vegetation(path_to_testdb))
 check_vegetation <-
   check_vegetation[check_vegetation$plot_id %in% c(19, 60), ]
 test_that("check_data_vegetation(): check missing data", {
@@ -413,7 +434,10 @@ test_that("check_data_vegetation(): check deviating date", {
 
 
 # check_data_shoots
-check_shoots <- check_data_shoots(path_to_testdb)
+expect_no_warning(
+  check_shoots <- check_data_shoots(path_to_testdb)
+)
+expect_no_message(check_data_shoots(path_to_testdb))
 check_shoots1 <- check_shoots[check_shoots$period == 1, ]
 check_shoots3 <- check_shoots[check_shoots$period == 3, ]
 test_that("check_data_shoots(): check missing data", {
@@ -540,7 +564,10 @@ test_that("check_data_shoots(): check data shoot on dead tree", {
 
 
 # check_data_trees
-check_trees <- check_data_trees(path_to_testdb)
+expect_no_warning(
+  check_trees <- check_data_trees(path_to_testdb)
+)
+expect_no_message(check_data_trees(path_to_testdb))
 check_trees1 <- check_trees[check_trees$period == 1, ]
 check_trees3 <- check_trees[check_trees$period == 3, ]
 test_that("check_data_trees(): check location", {
@@ -744,6 +771,7 @@ test_that("check_data_trees(): check data on coppice and dead", {
 expect_no_warning(
   check_evol <- check_trees_evolution(path_to_testdb)
 )
+expect_no_message(check_trees_evolution(path_to_testdb))
 check_evol <- check_evol[grepl("2$", check_evol$period), ]
 test_that("check_trees_evolution(): check double in old_id", {
   expect_equal(
