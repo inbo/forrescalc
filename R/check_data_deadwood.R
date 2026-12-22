@@ -37,7 +37,9 @@ check_data_deadwood <- function(database, forest_reserve = "all") {
       Deadwood.ID AS lying_deadw_id,
       Deadwood.IntactFragment AS intact_fragment,
       Deadwood.AliveDead AS alive_dead,
-      Deadwood.DecayStage AS decay_stage
+      Deadwood.DecayStage AS decay_stage,
+      pd.TresHoldDiam_Deadwood_A4 AS diam_min_a4_log,
+      pd.TresHoldDiam_Deadwood_CoreArea AS diam_min_core_area_log
     FROM ((Plots
       INNER JOIN Deadwood%2$s Deadwood ON Plots.ID = Deadwood.IDPlots)
       INNER JOIN qPlotType ON Plots.Plottype = qPlotType.ID)
@@ -60,14 +62,26 @@ check_data_deadwood <- function(database, forest_reserve = "all") {
       data_deadwood_diameters %>%
         group_by(.data$plot_id, .data$lying_deadw_id) %>%
         summarise(max_diameter_mm = max(.data$diameter_mm)) %>%
-        ungroup() %>%
-        filter(.data$max_diameter_mm < 100) %>%
-        mutate(
-          field_max_diameter_mm = "too low"
-        ),
+        ungroup(),
       by = c("plot_id", "lying_deadw_id")
     ) %>%
     mutate(
+      field_max_diameter_mm =
+        ifelse(is.na(.data$max_diameter_mm), "missing", NA),
+      treshold = ifelse(
+        .data$plottype == "CP",
+        .data$diam_min_a4_log,
+        .data$diam_min_core_area_log
+      ),
+      field_max_diameter_mm = ifelse(
+        is.na(.data$field_max_diameter_mm) &
+          .data$max_diameter_mm < .data$treshold,
+        "too low",
+        .data$field_max_diameter_mm
+      ),
+      diam_min_a4_log = NULL,
+      diam_min_core_area_log = NULL,
+      treshold = NULL,
       field_intact_fragment =
         ifelse(is.na(.data$intact_fragment), "missing", NA),
       field_intact_fragment =
