@@ -154,13 +154,16 @@ load_plotinfo <- function(
     )
 
   plotinfo <- plotinfo %>%
-    left_join(plotinfo %>%
-                filter(.data$survey_trees == TRUE) %>%
-                group_by(.data$plot_id, .data$plottype,
-                         .data$forest_reserve, .data$survey_trees) %>%
-                summarise(min_period = min(.data$period)) %>%
+    left_join(
+      plotinfo %>%
+        filter(.data$survey_trees == TRUE) %>%
+        group_by(.data$plot_id, .data$plottype,
+                 .data$forest_reserve, .data$survey_trees) %>%
+        summarise(min_period = min(.data$period)) %>%
 
-                ungroup()) %>%
+        ungroup(),
+      by = c("plot_id", "plottype", "forest_reserve", "survey_trees")
+    ) %>%
     mutate(
       survey_number = .data$period - .data$min_period + 1L,
       year_dendro =
