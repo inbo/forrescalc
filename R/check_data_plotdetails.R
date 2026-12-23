@@ -23,7 +23,7 @@
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% across bind_rows filter group_by ungroup mutate select
+#' @importFrom dplyr across bind_rows filter group_by ungroup mutate select
 #' @importFrom lubridate year
 #' @importFrom tidyr pivot_longer
 #' @importFrom tidyselect ends_with starts_with
@@ -83,28 +83,28 @@ check_data_plotdetails <- function(database, forest_reserve = "all") {
   data_plotdetails <-
     query_database(database, query_plotdetails, selection = selection)
   con <- connect_to_database(database)
-  data_plotdetails_1986 <- dbGetQuery(con, query_plotdetails_1986) %>%
+  data_plotdetails_1986 <- dbGetQuery(con, query_plotdetails_1986) |>
     mutate(period = 0)
   if (nrow(data_plotdetails_1986) > 0) {
     if (inherits(con, "SQLiteConnection")) {
-      data_plotdetails_1986 <- data_plotdetails_1986 %>%
+      data_plotdetails_1986 <- data_plotdetails_1986 |>
         mutate(
           date_dendro = as.POSIXct(.data$date_dendro, origin = "1970-01-01")
         )
     }
-    data_plotdetails <- data_plotdetails %>%
+    data_plotdetails <- data_plotdetails |>
       bind_rows(
         data_plotdetails_1986
       )
   }
   dbDisconnect(con)
 
-  incorrect_plotdetails <- data_plotdetails %>%
-    group_by(.data$forest_reserve, .data$period, .data$plottype) %>%
+  incorrect_plotdetails <- data_plotdetails |>
+    group_by(.data$forest_reserve, .data$period, .data$plottype) |>
     mutate(
       forest_reserve_date = median(.data$date_dendro)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       field_forest_reserve =
         ifelse(is.na(.data$forest_reserve), "missing", NA),
@@ -160,14 +160,14 @@ check_data_plotdetails <- function(database, forest_reserve = "all") {
                  (.data$survey_trees == 10 | .data$survey_deadw == 10
                   | .data$survey_reg == 10 | .data$survey_veg == 10)
                , "missing", NA)
-    ) %>%
-    select(-"survey_trees", -"survey_deadw", -"survey_reg", -"survey_veg") %>%
+    ) |>
+    select(-"survey_trees", -"survey_deadw", -"survey_reg", -"survey_veg") |>
     pivot_longer(
       cols = c(starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field),
       plottype = NULL,
@@ -178,13 +178,13 @@ check_data_plotdetails <- function(database, forest_reserve = "all") {
       across(starts_with("ra"), as.character),
       across(ends_with("_core_area_m"), as.character),
       area_ha = as.character(.data$area_ha)
-    ) %>%
+    ) |>
     pivot_longer(
       cols = !c("plot_id", "period", "aberrant_field", "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
-    filter(.data$aberrant_field == .data$varname) %>%
+    ) |>
+    filter(.data$aberrant_field == .data$varname) |>
     select(-"varname")
 
   return(incorrect_plotdetails)

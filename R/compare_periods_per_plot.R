@@ -36,10 +36,10 @@
 #' library(forrescalc)
 #' library(dplyr)
 #' treenr_by_plot <-
-#'   read_forresdat_table(tablename = "dendro_by_plot") %>%
+#'   read_forresdat_table(tablename = "dendro_by_plot") |>
 #'   select(
 #'     period, year, plot_id, number_of_tree_species, number_of_trees_ha
-#'   ) %>%
+#'   ) |>
 #'   distinct()
 #' compare_periods_per_plot(
 #'   treenr_by_plot, c("year", "number_of_tree_species", "number_of_trees_ha")
@@ -49,7 +49,7 @@
 #' @family statistics
 #'
 #' @importFrom assertthat assert_that has_name
-#' @importFrom dplyr %>% all_vars any_vars bind_rows filter filter_at
+#' @importFrom dplyr all_vars any_vars bind_rows filter filter_at
 #' @importFrom dplyr group_by group_by_at inner_join
 #' @importFrom dplyr mutate mutate_at select ungroup vars
 #' @importFrom tidyr pivot_longer pivot_wider
@@ -100,30 +100,30 @@ compare_periods_per_plot <- function(
     )
   }
 
-  dataset_wide <- dataset %>%
+  dataset_wide <- dataset |>
     pivot_wider(
       names_from = "period",
       names_prefix = prefix,
       values_from = all_of(measure_vars),
       values_fill = -999999999
-    ) %>%
-    group_by(.data$plot_id) %>%
-    mutate_at(vars(matches("year")), replace_na_year) %>%
+    ) |>
+    group_by(.data$plot_id) |>
+    mutate_at(vars(matches("year")), replace_na_year) |>
     mutate_at(
       vars(!matches(grouping_vars) & matches(replace_na_in_vars)),
       replace_na_var, by = 0
-    ) %>%
-    mutate_at(vars(!matches(grouping_vars)), replace_na_var, by = NA) %>%
+    ) |>
+    mutate_at(vars(!matches(grouping_vars)), replace_na_var, by = NA) |>
     ungroup()
-  dataset_long <- dataset_wide %>%
-    filter_at(vars(all_of(grouping_vars)), any_vars(is.na(.))) %>%
+  dataset_long <- dataset_wide |>
+    filter_at(vars(all_of(grouping_vars)), any_vars(is.na(.))) |>
     filter_at(vars(!matches(c(grouping_vars, "year")))
-              , all_vars(is.na(.) | . == 0)) %>%
-    anti_join(x = dataset_wide, by = grouping_vars) %>%
+              , all_vars(is.na(.) | . == 0)) |>
+    anti_join(x = dataset_wide, by = grouping_vars) |>
     pivot_longer(
       cols = matches(measure_vars),
       names_to = "measure_var_period"
-    ) %>%
+    ) |>
     mutate(
       measure_var =
         substr(.data$measure_var_period, 1
@@ -140,25 +140,25 @@ compare_periods_per_plot <- function(
           nchar(.data$measure_var_period), nchar(.data$measure_var_period)
         ),
       measure_var_period = NULL
-    ) %>%
+    ) |>
     filter(!is.na(.data$value))
 
-  dataset_grouped <- dataset_long %>%
-    filter(.data$period == 1) %>%
+  dataset_grouped <- dataset_long |>
+    filter(.data$period == 1) |>
     inner_join(
-      dataset_long %>%
+      dataset_long |>
         filter(.data$period == 2),
       by = c(grouping_vars, "measure_var"),
       suffix = c("_1", "_2")
     )
   if (max(dataset_long$period) > 2) {
     for (i in 3:max(dataset_long$period)) {
-      dataset_grouped <- dataset_grouped %>%
+      dataset_grouped <- dataset_grouped |>
         bind_rows(
-          dataset_long %>%
-            filter(.data$period == i - 1) %>%
+          dataset_long |>
+            filter(.data$period == i - 1) |>
             inner_join(
-              dataset_long %>%
+              dataset_long |>
                 filter(.data$period == i),
               by = c(grouping_vars, "measure_var"),
               suffix = c("_1", "_2")
@@ -168,12 +168,12 @@ compare_periods_per_plot <- function(
   }
 
   if (0 %in% dataset_long$period) {
-    dataset_grouped <- dataset_grouped %>%
+    dataset_grouped <- dataset_grouped |>
       bind_rows(
-        dataset_long %>%
-          filter(.data$period == 0) %>%
+        dataset_long |>
+          filter(.data$period == 0) |>
           inner_join(
-            dataset_long %>%
+            dataset_long |>
               filter(.data$period == 1),
             by = c(grouping_vars, "measure_var"),
             suffix = c("_1", "_2")
@@ -181,7 +181,7 @@ compare_periods_per_plot <- function(
       )
   }
 
-  result_diff <- dataset_grouped %>%
+  result_diff <- dataset_grouped |>
     mutate(
       diff_2_1 = .data$value_2 - .data$value_1,
       year_diff =
@@ -192,19 +192,19 @@ compare_periods_per_plot <- function(
         ),
       value_1 = NULL, value_2 = NULL,
       period_diff = paste(.data$period_1, .data$period_2, sep = "_")
-    ) %>%
-    group_by_at(vars(all_of(grouping_vars), "period_1")) %>%
+    ) |>
+    group_by_at(vars(all_of(grouping_vars), "period_1")) |>
     mutate(
       year_diff = paste(.data$year_diff, collapse = "")
-    ) %>%
-    ungroup() %>%
-    select(-"period_1", -"period_2") %>%
+    ) |>
+    ungroup() |>
+    select(-"period_1", -"period_2") |>
     pivot_wider(
       names_from = "measure_var",
       values_from = "diff_2_1"
     )
   if (!"year" %in% measure_vars) {
-    result_diff <- result_diff %>%
+    result_diff <- result_diff |>
       select(-"year_diff")
   }
 

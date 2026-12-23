@@ -28,7 +28,7 @@
 #' @noRd
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
-#' @importFrom dplyr %>% across bind_rows mutate
+#' @importFrom dplyr across bind_rows mutate
 #' @importFrom rlang .data
 #' @importFrom tidyselect starts_with
 #'
@@ -53,7 +53,7 @@ query_database <- function(
     dbGetQuery(
       con,
       sprintf(query, n_corr, "", selection, add_fields, conjunction)
-    ) %>%
+    ) |>
     mutate(
       period = 1L
     )
@@ -68,13 +68,13 @@ query_database <- function(
           sprintf(
             query, n_corr, n_eset, selection, add_fields, conjunction
           )
-        ) %>%
+        ) |>
         mutate(
           period = n
         )
       if (nrow(data_period_n) > 0) {
         if (nrow(dataset) > 0) {
-          dataset <- dataset %>%
+          dataset <- dataset |>
             bind_rows(data_period_n)
         } else {
           dataset <- data_period_n
@@ -84,7 +84,7 @@ query_database <- function(
   }
 
   if (inherits(con, "SQLiteConnection")) {
-    dataset <- dataset %>%
+    dataset <- dataset |>
       mutate(
         across(starts_with("date_"), ~ as.POSIXct(.x, origin = "1970-01-01"))
       )

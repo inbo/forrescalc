@@ -22,7 +22,7 @@
 #' @family check
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% filter group_by left_join mutate rename select ungroup
+#' @importFrom dplyr filter group_by left_join mutate rename select ungroup
 #' @importFrom tidyr pivot_longer
 #'
 check_data_regspecies <- function(database, forest_reserve = "all") {
@@ -55,7 +55,7 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
       RegSpecies.GameDamage_number AS game_damage_number
     FROM RegSpecies%2$s RegSpecies;"
 
-  data_regspecies <- query_database(database, query_regspecies) %>%
+  data_regspecies <- query_database(database, query_regspecies) |>
     rename(number = "number_")
   data_heightclass <-
     query_database(database, query_heightclass, selection = selection)
@@ -73,14 +73,14 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
       stringsAsFactors = FALSE
     )
 
-  incorrect_regspecies <- data_heightclass %>%
+  incorrect_regspecies <- data_heightclass |>
     group_by(
       .data$plot_id, .data$subplot_id, .data$heightclass, .data$period
-    ) %>%
+    ) |>
     mutate(
       n_height_class = n()
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       field_heightclass =
         ifelse(
@@ -94,16 +94,16 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
           .data$field_heightclass
         ),
       n_height_class = NULL
-    ) %>%
+    ) |>
     left_join(
       data_regspecies,
       by = c("plot_id", "subplot_id", "heightclass_id", "period")
-    ) %>%
+    ) |>
     left_join(
-      number_classes %>%
+      number_classes |>
         select("id", max_number = "max_number_of_regeneration"),
       by = c("number_class" = "id")
-    ) %>%
+    ) |>
     mutate(
       field_species =
         ifelse(
@@ -155,15 +155,15 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
           !is.na(.data$game_damage_number) & .data$game_impact_reg == 20,
           "unexpected (not missing)", .data$field_game_damage_number
         )
-    ) %>%
+    ) |>
     group_by(
       .data$plot_id, .data$subplot_id, .data$species, .data$heightclass,
       .data$period
-    ) %>%
+    ) |>
     mutate(
       n_species = n()
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       field_species =
         ifelse(
@@ -171,25 +171,25 @@ check_data_regspecies <- function(database, forest_reserve = "all") {
           paste0(.data$n_species, " times the same species"),
           .data$field_species
         )
-    ) %>%
+    ) |>
     pivot_longer(
       cols = c(starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field),
       plottype = NULL
-    ) %>%
+    ) |>
     pivot_longer(
       cols =
         !c("plot_id", "subplot_id", "regspecies_id", "heightclass_id", "period",
            "aberrant_field", "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
-    filter(.data$aberrant_field == .data$varname) %>%
+    ) |>
+    filter(.data$aberrant_field == .data$varname) |>
     select(-"varname")
 
   return(incorrect_regspecies)

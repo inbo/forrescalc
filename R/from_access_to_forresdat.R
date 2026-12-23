@@ -73,7 +73,7 @@ from_access_to_forresdat <- function(
   for (tablename_fm in tables) {
     table <- dbReadTable(con, tablename_fm)
     if (has_name(table, "ID")) {
-      table <- table %>%
+      table <- table |>
         arrange(.data$ID)
     }
     tablename_fd <- gsub("([A-Z][A-Z])", "\\1_", tablename_fm)
@@ -88,7 +88,7 @@ from_access_to_forresdat <- function(
           table, tablename_fd, colnames_forresdat, strict
         )
       schema_forresdat <- get_schema(package, tablename_fd)
-      package <- package %>%
+      package <- package |>
         remove_resource(tablename_fd)
       file.remove(file.path(repo_path, "data", paste0(tablename_fd, ".csv")))
     }
@@ -115,7 +115,7 @@ from_access_to_forresdat <- function(
           imap(
             schema_table$fields, ~data.frame(index = .y, name = .x[["name"]])
           )
-        ) %>%
+        ) |>
         left_join(metadata_columns, by = c("name" = "Field Name"))
       schema_table$fields <-
         imap(
@@ -138,7 +138,7 @@ from_access_to_forresdat <- function(
         finally = sprintf("(Error refers to table %s", tablename_fd)
       )
     }
-    package <- package %>%
+    package <- package |>
       add_resource(
         resource_name = tablename_fd,
         data = table,

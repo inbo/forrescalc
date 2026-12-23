@@ -27,7 +27,7 @@
 #' @family load
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
-#' @importFrom dplyr %>% distinct filter group_by mutate left_join select
+#' @importFrom dplyr distinct filter group_by mutate left_join select
 #' @importFrom dplyr summarise ungroup
 #' @importFrom lubridate month year
 #' @importFrom rlang .data
@@ -118,7 +118,7 @@ load_plotinfo <- function(
     )
 
   con <- connect_to_database(database)
-  plotinfo_1986 <- dbGetQuery(con, query_plot_1986) %>%
+  plotinfo_1986 <- dbGetQuery(con, query_plot_1986) |>
     mutate(period = 0L)
   dbDisconnect(con)
 
@@ -126,18 +126,18 @@ load_plotinfo <- function(
     query_database(database, query_plot, selection = selection)
   if (nrow(plotinfo_1986) > 0) {
     if (inherits(con, "SQLiteConnection")) {
-      plotinfo_1986 <- plotinfo_1986 %>%
+      plotinfo_1986 <- plotinfo_1986 |>
         mutate(
           date_dendro = as.POSIXct(.data$date_dendro, origin = "1970-01-01")
         )
     }
-    plotinfo <- plotinfo %>%
+    plotinfo <- plotinfo |>
       bind_rows(
         plotinfo_1986
       )
   }
-  plotinfo <- plotinfo %>%
-    distinct() %>%
+  plotinfo <- plotinfo |>
+    distinct() |>
     mutate(
       survey_trees = (.data$survey_trees == 10 & !is.na(.data$survey_trees)),
       survey_deadw = (.data$survey_deadw == 10 & !is.na(.data$survey_deadw)),
@@ -153,22 +153,22 @@ load_plotinfo <- function(
         (.data$data_processed == 10 & !is.na(.data$data_processed))
     )
 
-  plotinfo <- plotinfo %>%
+  plotinfo <- plotinfo |>
     left_join(
-      plotinfo %>%
-        filter(.data$survey_trees == TRUE) %>%
+      plotinfo |>
+        filter(.data$survey_trees == TRUE) |>
         group_by(.data$plot_id, .data$plottype,
-                 .data$forest_reserve, .data$survey_trees) %>%
-        summarise(min_period = min(.data$period)) %>%
+                 .data$forest_reserve, .data$survey_trees) |>
+        summarise(min_period = min(.data$period)) |>
 
         ungroup(),
       by = c("plot_id", "plottype", "forest_reserve", "survey_trees")
-    ) %>%
+    ) |>
     mutate(
       survey_number = .data$period - .data$min_period + 1L,
       year_dendro =
         as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5))
-    ) %>%
+    ) |>
     select(-"min_period")
 
   attr(plotinfo, "database") <- sub("^.*\\/(.*)\\/.*\\.\\w*$", "\\1", database)

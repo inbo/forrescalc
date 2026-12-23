@@ -28,32 +28,32 @@
 #' @family subfunction
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% bind_rows filter mutate rename select
+#' @importFrom dplyr bind_rows filter mutate rename select
 #'
 calc_intact_deadwood <- function(data_deadwood) {
 
   check_forrescalc_version_attr(data_deadwood)
-  data_deadwood_intact <- data_deadwood %>%
-    filter(.data$intact_fragm == 10) %>%
+  data_deadwood_intact <- data_deadwood |>
+    filter(.data$intact_fragm == 10) |>
     rename(
       dbh_mm = "max_diam_mm",
       calc_height_m = "calc_length_m"
-    ) %>%
+    ) |>
     mutate(
       ind_sht_cop = 10,
       intact_snag = 11
     )
-  data_deadwood_intact_recalc <- calc_stem_volume(data_deadwood_intact) %>%
+  data_deadwood_intact_recalc <- calc_stem_volume(data_deadwood_intact) |>
     rename(
       max_diam_mm = "dbh_mm",
       calc_length_m = "calc_height_m"
-    ) %>%
+    ) |>
     mutate(
       calc_volume_m3 = .data$vol_crown_m3 + .data$vol_bole_m3
-    ) %>%
+    ) |>
     select(-"ind_sht_cop", -"intact_snag")
-  data_deadwood_recalc <- data_deadwood %>%
-    filter(.data$intact_fragm != 10) %>%
+  data_deadwood_recalc <- data_deadwood |>
+    filter(.data$intact_fragm != 10) |>
     bind_rows(data_deadwood_intact_recalc)
 
   return(data_deadwood_recalc)

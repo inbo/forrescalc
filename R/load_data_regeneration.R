@@ -19,7 +19,7 @@
 #' @family load
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% left_join mutate relocate select
+#' @importFrom dplyr left_join mutate relocate select
 #' @importFrom lubridate year
 #' @importFrom tidyselect ends_with
 #' @importFrom utils packageVersion
@@ -101,7 +101,7 @@ load_data_regeneration <- function(
 
   data_regeneration <-
     query_database(database, query_regeneration,
-                   selection = selection, conjunction = conjunction) %>%
+                   selection = selection, conjunction = conjunction) |>
     mutate(
       year = as.integer(year(.data$date_regeneration)),
       year = ifelse(is.na(.data$year), .data$year_recorded, .data$year),
@@ -153,12 +153,12 @@ load_data_regeneration <- function(
         .data$rubbing_damage_number * 100 / .data$nr_of_regeneration,
         100
       )
-    ) %>%
+    ) |>
     left_join(
-      number_classes %>%
+      number_classes |>
         select(-"number_class"),
       by = c("number_class" = "id")
-    ) %>%
+    ) |>
     mutate(
       min_number_of_regeneration = ifelse(
         .data$subcircle == "A2" & !is.na(.data$nr_of_regeneration),
@@ -196,9 +196,9 @@ load_data_regeneration <- function(
              , 100),
         .data$rubbing_damage_perc
       )
-    ) %>%
-    select(-"year_recorded") %>%
-    relocate("approx_nr_regeneration", .after = "nr_of_regeneration") %>%
+    ) |>
+    select(-"year_recorded") |>
+    relocate("approx_nr_regeneration", .after = "nr_of_regeneration") |>
     relocate(
       ends_with("_number_of_regeneration"), .after = "approx_nr_regeneration"
     )

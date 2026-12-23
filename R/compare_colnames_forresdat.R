@@ -15,7 +15,7 @@
 #' @return (reworked) table with the column names in the order they should be
 #' added to `forresdat` (or an error in case strict = TRUE)
 #'
-#' @importFrom dplyr %>% select
+#' @importFrom dplyr select
 #'
 #' @noRd
 #'
@@ -53,7 +53,7 @@ compare_colnames_forresdat <- function(
       colnames_forresdat <- c(colnames_forresdat, colnames_new)
     }
   }
-  table <- table %>%
+  table <- table |>
     select(colnames_forresdat)
 
   return(table)

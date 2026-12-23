@@ -31,7 +31,7 @@
 #' @family load
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% mutate
+#' @importFrom dplyr mutate
 #' @importFrom lubridate month year
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom utils packageVersion
@@ -136,10 +136,10 @@ load_data_dendrometry <- function(
     )
 
   con <- connect_to_database(database)
-  dendro_1986 <- dbGetQuery(con, query_dendro_1986) %>%
+  dendro_1986 <- dbGetQuery(con, query_dendro_1986) |>
     mutate(period = 0L)
   if (inherits(con, "SQLiteConnection")) {
-    dendro_1986 <- dendro_1986 %>%
+    dendro_1986 <- dendro_1986 |>
       mutate(
         date_dendro = as.POSIXct(.data$date_dendro, origin = "1970-01-01")
       )
@@ -150,12 +150,12 @@ load_data_dendrometry <- function(
     query_database(database, query_dendro,
                    selection = selection, add_fields = add_fields)
   if (nrow(dendro_1986) > 0) {
-    data_dendro <- data_dendro %>%
+    data_dendro <- data_dendro |>
       bind_rows(
         dendro_1986
       )
   }
-  data_dendro <- data_dendro %>%
+  data_dendro <- data_dendro |>
     mutate(
       year =
         as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5))

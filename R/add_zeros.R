@@ -62,7 +62,7 @@
 #' library(dplyr)
 #' dendro_by_plot_species <- read_forresdat_table(
 #'   tablename = "dendro_by_plot_species"
-#' ) %>%
+#' ) |>
 #' select(
 #'   -plottype, -starts_with(c("survey_", "game", "r_", "dbh_min"))
 #'   , -contains(c("diam_min", "core_area", "year", "length"))
@@ -91,7 +91,7 @@
 #'
 #' @importFrom plyr .
 #' @importFrom assertthat assert_that has_name
-#' @importFrom dplyr %>% distinct inner_join mutate mutate_at right_join select
+#' @importFrom dplyr distinct inner_join mutate mutate_at right_join select
 #' @importFrom dplyr vars
 #' @importFrom tidyselect all_of matches
 #' @importFrom rlang .data ensyms
@@ -124,14 +124,14 @@ add_zeros <- function(
       is.logical(dataset[, add_zero_no_na]),
       msg = "variable add_zero_no_na should have a logical value (in dataset)"
     )
-    grouping_with_zeros <- dataset %>%
-      select(all_of(c(grouping_vars, add_zero_no_na))) %>%
+    grouping_with_zeros <- dataset |>
+      select(all_of(c(grouping_vars, add_zero_no_na))) |>
       distinct()
     assert_that(
       nrow(grouping_with_zeros) ==
         nrow(
-          dataset %>%
-            select(all_of(grouping_vars)) %>%
+          dataset |>
+            select(all_of(grouping_vars)) |>
             distinct()
         ),
       msg =
@@ -166,7 +166,7 @@ add_zeros <- function(
   if (
     !all(
       sapply(
-        dataset %>%
+        dataset |>
           select(-all_of(na.omit(c(comb_vars, grouping_vars, add_zero_no_na)))),
         is.numeric
       )
@@ -176,31 +176,31 @@ add_zeros <- function(
   }
 
   if (length(comb_vars) >= 1) {
-    complete_table <- dataset %>%
-      select(all_of(c(grouping_vars, comb_vars[1]))) %>%
+    complete_table <- dataset |>
+      select(all_of(c(grouping_vars, comb_vars[1]))) |>
       distinct()
   }
   if (!is.na(add_zero_no_na)) {
-    complete_table <- complete_table %>%
+    complete_table <- complete_table |>
       left_join(grouping_with_zeros, by = grouping_vars)
-    dataset <- dataset %>%
+    dataset <- dataset |>
       select(-all_of(add_zero_no_na))
   } else {
     add_zero_no_na <- "to_be_removed"
-    complete_table <- complete_table %>%
+    complete_table <- complete_table |>
       mutate(to_be_removed = NA)
   }
   if (length(comb_vars) > 1) {
     for (i in 2:length(comb_vars)) {
-      complete_table <- dataset %>%
-        select(all_of(c(grouping_vars, comb_vars[i]))) %>%
-        distinct() %>%
+      complete_table <- dataset |>
+        select(all_of(c(grouping_vars, comb_vars[i]))) |>
+        distinct() |>
         inner_join(complete_table, by = grouping_vars)
     }
   }
   if (!is.na(remove_na_records_in_comb_vars)) {
     for (var in remove_na_records_in_comb_vars) {
-      complete_table <- complete_table %>%
+      complete_table <- complete_table |>
         filter(!is.na(!!as.symbol(var)))
     }
   }
@@ -215,21 +215,21 @@ add_zeros <- function(
       )
     }
 
-  complete_table <- dataset %>%
-    mutate(ds_record = TRUE) %>%
+  complete_table <- dataset |>
+    mutate(ds_record = TRUE) |>
     right_join(
       complete_table,
       by = c(grouping_vars, comb_vars)
-    ) %>%
+    ) |>
     mutate_at(
       vars(!matches(na.omit(c(grouping_vars, comb_vars, "ds_record",
                               add_zero_no_na, defaults_to_na)))),
       ~replace_na_zero(., .data$ds_record, !!!ensyms(add_zero_no_na))
-    ) %>%
+    ) |>
     select(-"ds_record")
 
   if (add_zero_no_na == "to_be_removed") {
-    complete_table <- complete_table %>%
+    complete_table <- complete_table |>
       select(-"to_be_removed")
   }
 

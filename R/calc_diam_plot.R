@@ -30,7 +30,7 @@
 #' @export
 #' @family subfunction
 #'
-#' @importFrom dplyr %>% across filter full_join group_by mutate select
+#' @importFrom dplyr across filter full_join group_by mutate select
 #'   summarise ungroup
 #' @importFrom rlang .data
 #'
@@ -42,11 +42,11 @@ calc_diam_plot <- function(data_stems_calc, data_deadwood, plotinfo) {
   compare_attributes(
     data_stems_calc, plotinfo, "data_stems_calc", "plotinfo"
   )
-  by_diam_plot <- data_stems_calc %>%
+  by_diam_plot <- data_stems_calc |>
     group_by(
       .data$plottype, .data$plot_id, .data$year, .data$period,
       .data$dbh_class_5cm
-    ) %>%
+    ) |>
     summarise(
       stem_number_alive_ha =
         sum(.data$stem_number_alive_ha),
@@ -64,30 +64,30 @@ calc_diam_plot <- function(data_stems_calc, data_deadwood, plotinfo) {
         sum(.data$vol_bole_alive_m3_ha),
       vol_bole_dead_m3_ha =
         sum(.data$vol_bole_dead_m3_ha)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     full_join(
-      data_deadwood %>%
+      data_deadwood |>
         group_by(
           .data$plottype, .data$plot_id, .data$year, .data$period,
           .data$dbh_class_5cm, .data$diam_min_a4_log,
           .data$diam_min_core_area_log
-        ) %>%
+        ) |>
         summarise(
           vol_log_m3_ha = sum(.data$calc_volume_m3 / .data$plotarea_ha)
-        ) %>%
+        ) |>
         ungroup(),
       by = c("plottype", "plot_id", "year", "period", "dbh_class_5cm")
-    ) %>%
+    ) |>
     full_join(
-      plotinfo %>%
+      plotinfo |>
         select(
           "plottype", "plot_id", year = "year_dendro", "period", "survey_trees",
           "survey_deadw"
-        ) %>%
+        ) |>
         filter(.data$survey_trees | .data$survey_deadw),
       by = c("plottype", "plot_id", "year", "period")
-    ) %>%
+    ) |>
     mutate(
       across(
         "stem_number_alive_ha":"vol_bole_dead_m3_ha",

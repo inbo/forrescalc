@@ -18,7 +18,7 @@ results_dendrometry <-
   )
 dataset <- results_dendrometry[["dendro_by_plot"]] |>
   right_join(plotinfo, by = c("plot_id", "plottype", "period"))
-variables_for_statistics <- dataset %>%
+variables_for_statistics <- dataset |>
   select(contains(c("tree", "vol")), -contains(c("survey", "40"))) |>
   names()
 

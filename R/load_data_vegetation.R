@@ -24,7 +24,7 @@
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% left_join mutate relocate rename
+#' @importFrom dplyr left_join mutate relocate rename
 #' @importFrom lubridate year
 #' @importFrom tidyselect contains last_col
 #' @importFrom utils packageVersion
@@ -73,7 +73,7 @@ load_data_vegetation <- function(
       FROM qtotalCover tc"
 
   con <- connect_to_database(database)
-  total_cover <- dbGetQuery(con, query_total_cover) %>%
+  total_cover <- dbGetQuery(con, query_total_cover) |>
     mutate(
       min_cover = gsub("^(\\d+) - (\\d+) %", "\\1", .data$cover_interval),
       max_cover = gsub("^(\\d+) - (\\d+) %", "\\2", .data$cover_interval),
@@ -89,8 +89,8 @@ load_data_vegetation <- function(
   dbDisconnect(con)
 
   data_vegetation <-
-    query_database(database, query_vegetation, selection = selection) %>%
-    group_by(.data$forest_reserve, .data$period) %>%
+    query_database(database, query_vegetation, selection = selection) |>
+    group_by(.data$forest_reserve, .data$period) |>
     mutate(
       not_na_waterlayer_cover = any(
         !is.na(.data$total_waterlayer_cover_id) &
@@ -100,8 +100,8 @@ load_data_vegetation <- function(
         !is.na(.data$total_soildisturbance_game_id) &
           .data$total_soildisturbance_game_id != 20
       )
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       year = ifelse(
         !is.na(.data$date_vegetation),
@@ -140,43 +140,43 @@ load_data_vegetation <- function(
         1,
         .data$total_soildisturbance_game_id
       )
-    ) %>%
-    left_join(total_cover, by = c("total_moss_cover_id" = "id")) %>%
+    ) |>
+    left_join(total_cover, by = c("total_moss_cover_id" = "id")) |>
     rename(
       moss_cover_interval = "cover_interval",
       moss_cover_min = "min_cover",
       moss_cover_max = "max_cover"
-    ) %>%
-    left_join(total_cover, by = c("total_herb_cover_id" = "id")) %>%
+    ) |>
+    left_join(total_cover, by = c("total_herb_cover_id" = "id")) |>
     rename(
       herb_cover_interval = "cover_interval",
       herb_cover_min = "min_cover",
       herb_cover_max = "max_cover"
-    ) %>%
-    left_join(total_cover, by = c("total_shrub_cover_id" = "id")) %>%
+    ) |>
+    left_join(total_cover, by = c("total_shrub_cover_id" = "id")) |>
     rename(
       shrub_cover_interval = "cover_interval",
       shrub_cover_min = "min_cover",
       shrub_cover_max = "max_cover"
-    ) %>%
-    left_join(total_cover, by = c("total_tree_cover_id" = "id")) %>%
+    ) |>
+    left_join(total_cover, by = c("total_tree_cover_id" = "id")) |>
     rename(
       tree_cover_interval = "cover_interval",
       tree_cover_min = "min_cover",
       tree_cover_max = "max_cover"
-    ) %>%
-    left_join(total_cover, by = c("total_waterlayer_cover_id" = "id")) %>%
+    ) |>
+    left_join(total_cover, by = c("total_waterlayer_cover_id" = "id")) |>
     rename(
       waterlayer_cover_interval = "cover_interval",
       waterlayer_cover_min = "min_cover",
       waterlayer_cover_max = "max_cover"
-    ) %>%
-    left_join(total_cover, by = c("total_soildisturbance_game_id" = "id")) %>%
+    ) |>
+    left_join(total_cover, by = c("total_soildisturbance_game_id" = "id")) |>
     rename(
       soildisturbance_game_cover_interval = "cover_interval",
       soildisturbance_game_cover_min = "min_cover",
       soildisturbance_game_cover_max = "max_cover"
-    ) %>%
+    ) |>
     mutate(
       moss_cover_mid = (.data$moss_cover_min + .data$moss_cover_max) / 2,
       herb_cover_mid = (.data$herb_cover_min + .data$herb_cover_max) / 2,
@@ -189,9 +189,9 @@ load_data_vegetation <- function(
         .data$soildisturbance_game_cover_min +
           .data$soildisturbance_game_cover_max
       ) / 2
-    ) %>%
-    relocate(contains("core_area_"), .after = last_col()) %>%
-    relocate("year", .before = "date_vegetation") %>%
+    ) |>
+    relocate(contains("core_area_"), .after = last_col()) |>
+    relocate("year", .before = "date_vegetation") |>
     select(
       -"not_na_soildisturbance_game", -"not_na_waterlayer_cover",
       -"year_recorded"

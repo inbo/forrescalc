@@ -23,7 +23,7 @@
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% filter group_by mutate select ungroup
+#' @importFrom dplyr filter group_by mutate select ungroup
 #' @importFrom tidyr pivot_longer
 #'
 check_data_herblayer <- function(database, forest_reserve = "all") {
@@ -63,12 +63,12 @@ check_data_herblayer <- function(database, forest_reserve = "all") {
   data_browseindex <- dbGetQuery(con, query_browseindex)
   dbDisconnect(con)
 
-  incorrect_herblayer <- data_herblayer %>%
-    group_by(.data$plot_id, .data$subplot_id, .data$period, .data$species) %>%
+  incorrect_herblayer <- data_herblayer |>
+    group_by(.data$plot_id, .data$subplot_id, .data$period, .data$species) |>
     mutate(
       n_records = n()
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       field_coverage_id =
         ifelse(is.na(.data$coverage_id), "missing", NA),
@@ -93,25 +93,25 @@ check_data_herblayer <- function(database, forest_reserve = "all") {
           "not in lookuplist",
           NA
         )
-    ) %>%
+    ) |>
     pivot_longer(
       cols = c(starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field),
       plottype = NULL
-    ) %>%
+    ) |>
     pivot_longer(
       cols =
         !c("plot_id", "subplot_id", "herblayer_id", "period", "aberrant_field",
            "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
-    filter(.data$aberrant_field == .data$varname) %>%
+    ) |>
+    filter(.data$aberrant_field == .data$varname) |>
     select(-"varname")
 
   return(incorrect_herblayer)

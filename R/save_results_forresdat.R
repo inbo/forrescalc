@@ -53,7 +53,7 @@
 #' @family save
 #'
 #' @importFrom assertthat has_name
-#' @importFrom dplyr %>% across arrange bind_rows left_join
+#' @importFrom dplyr across arrange bind_rows left_join
 #' @importFrom git2r add checkout commit branches pull push repository
 #' @importFrom readxl excel_sheets read_xlsx
 #' @importFrom frictionless add_resource create_schema get_schema read_package
@@ -84,7 +84,7 @@ save_results_forresdat <- function(
   for (tablename in names(results)) {
     table_results <- results[[tablename]]
     sorting <- sorting_max[sorting_max %in% colnames(table_results)]
-    table_results <- table_results %>%
+    table_results <- table_results |>
       arrange(across(all_of(sorting)))
     if (tablename %in% resources(package)) {
       colnames_forresdat <- colnames(read_resource(package, tablename))
@@ -93,7 +93,7 @@ save_results_forresdat <- function(
           table_results, tablename, colnames_forresdat, strict
         )
       schema_forresdat <- get_schema(package, tablename)
-      package <- package %>%
+      package <- package |>
         remove_resource(tablename)
       file.remove(file.path(repo_path, "data", paste0(tablename, ".csv")))
     }
@@ -120,7 +120,7 @@ save_results_forresdat <- function(
           imap(
             schema_results$fields, ~data.frame(index = .y, name = .x[["name"]])
           )
-        ) %>%
+        ) |>
         left_join(metadata_columns, by = c("name" = "Field Name"))
       schema_results$fields <-
         imap(
@@ -143,7 +143,7 @@ save_results_forresdat <- function(
         finally = sprintf("(Error refers to table %s", tablename)
       )
     }
-    package <- package %>%
+    package <- package |>
       add_resource(
         resource_name = tablename,
         data = table_results,

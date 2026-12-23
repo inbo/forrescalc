@@ -24,12 +24,12 @@
 #' @export
 #' @family subfunction
 #'
-#' @importFrom dplyr %>% group_by select summarise ungroup
+#' @importFrom dplyr group_by select summarise ungroup
 #' @importFrom rlang .data
 #'
 calc_reg_plot_height_species <- function(data_regeneration) {
   check_forrescalc_version_attr(data_regeneration)
-  by_plot_height_species <- data_regeneration %>%
+  by_plot_height_species <- data_regeneration |>
     mutate(
       plotarea_ha = ifelse(.data$plottype == "CA", 0.01, .data$plotarea_ha),
       nr_tmp =
@@ -38,11 +38,11 @@ calc_reg_plot_height_species <- function(data_regeneration) {
           .data$nr_of_regeneration,
           .data$approx_nr_regeneration
         )
-    ) %>%
+    ) |>
     group_by(
       .data$plottype, .data$plot_id, .data$subplot_id, .data$period, .data$year,
       .data$height_class, .data$species, .data$plotarea_ha
-    ) %>%
+    ) |>
     summarise(
       approx_nr_regeneration_ha =
         sum(.data$approx_nr_regeneration) / unique(.data$plotarea_ha),
@@ -59,8 +59,8 @@ calc_reg_plot_height_species <- function(data_regeneration) {
           var_max = .data$max_number_of_regeneration,
           transformation = "log", na_rm = TRUE
         )
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       rubbing_damage_number_ha =
         .data$rubbing_damage_number / .data$plotarea_ha,
@@ -79,7 +79,7 @@ calc_reg_plot_height_species <- function(data_regeneration) {
           .data$rubbing_damage_number_ha,
           NA
         )
-    ) %>%
+    ) |>
     select(
       -"interval", -"plotarea_ha",
       -"not_na_rubbing", -"rubbing_damage_number"

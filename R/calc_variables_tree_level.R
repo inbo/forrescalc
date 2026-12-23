@@ -52,7 +52,7 @@
 #'
 #' @importFrom readr read_csv2
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% bind_rows filter group_by left_join mutate n select
+#' @importFrom dplyr bind_rows filter group_by left_join mutate n select
 #' @importFrom dplyr summarise ungroup
 #'
 calc_variables_tree_level <- function(data_dendro, data_stems_calc) {
@@ -61,15 +61,15 @@ calc_variables_tree_level <- function(data_dendro, data_stems_calc) {
     compare_attributes(
       data_dendro, data_stems_calc, "data_dendro", "data_stems_calc"
     )
-  data_dendro1 <- data_dendro %>%
+  data_dendro1 <- data_dendro |>
     select(
       -"dbh_mm", -"calc_height_fm",
       -"intact_snag", -"decaystage", -"alive_dead"
-    ) %>%
+    ) |>
     left_join(
-      data_stems_calc %>%
+      data_stems_calc |>
         group_by(.data$plot_id, .data$tree_measure_id, .data$period
-                 , .data$alive_dead) %>%
+                 , .data$alive_dead) |>
         summarise(
           nr_of_stems = n(),
           decaystage =
@@ -97,13 +97,13 @@ calc_variables_tree_level <- function(data_dendro, data_stems_calc) {
           vol_bole_alive_m3_ha = sum(.data$vol_bole_alive_m3_ha),
           vol_bole_dead_m3_ha = sum(.data$vol_bole_dead_m3_ha),
           stem_number_alive_ha = sum(.data$stem_number_alive_ha)
-        ) %>%
+        ) |>
         ungroup(),
       by = c("plot_id", "tree_measure_id", "period")
-    ) %>%
+    ) |>
     mutate(
       individual = (.data$ind_sht_cop == 10 | .data$ind_sht_cop == 12)
-    ) %>%
+    ) |>
     mutate(
       number_of_trees_alive_ha = ifelse(
         .data$alive_dead == 11,
@@ -115,7 +115,7 @@ calc_variables_tree_level <- function(data_dendro, data_stems_calc) {
         .data$individual / .data$plotarea_ha,
         0
       )
-    ) %>%
+    ) |>
     select(-"individual")
 
   attr(data_dendro1, "database") <- attributes[["attr_database"]]

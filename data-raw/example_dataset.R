@@ -48,7 +48,7 @@ query_reltable <- function(table, con = con_fm, related_table, id = "ID") {
   columns <- paste("t1.", columns, sep = "", collapse = ", ")
   result <- NA
   for (plot_id in unique(related_table$IDPlots)) {
-    related_table_plot <- related_table %>%
+    related_table_plot <- related_table |>
       filter(.data$IDPlots == plot_id)
     id_values <- paste(unique(related_table_plot$ID), collapse = ", ")
     query <- gsub(
@@ -63,7 +63,7 @@ query_reltable <- function(table, con = con_fm, related_table, id = "ID") {
     if (length(result) == 1 && is.na(result)) {
       result <- dbGetQuery(con, query)
     } else {
-      result <- result %>%
+      result <- result |>
         bind_rows(dbGetQuery(con, query))
     }
   }
@@ -101,7 +101,7 @@ if (nrow(deadwood_3eset) > 0) {
     )
 } else {
   deadwood_3eset_diameters <-
-    query_table("Deadwood_3eSET_Diameters", id = "IDDeadwood_3eSET") %>%
+    query_table("Deadwood_3eSET_Diameters", id = "IDDeadwood_3eSET") |>
     filter(IDDeadwood_3eSET %in% deadwood_3eset$ID)
 }
 
@@ -202,18 +202,18 @@ if (nrow(regeneration_3eset) > 0) {
 
 
 trees_1986 <- query_table("Trees_1986", plot_id = "11000")
-trees <- query_table("Trees", plot_id = "101, 21000", top_x = 10) %>%
+trees <- query_table("Trees", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(query_table("Trees", plot_id = "11000, 141100, 204, 1005, 2006"))
 trees_2eset <-
-  query_reltable("Trees_2eSET", related_table = trees, id = "Oldid") %>%
+  query_reltable("Trees_2eSET", related_table = trees, id = "Oldid") |>
   bind_rows(
-    query_table("Trees_2eSET", plot_id = "101, 21000", top_x = 10) %>%
+    query_table("Trees_2eSET", plot_id = "101, 21000", top_x = 10) |>
       filter(is.na(.data$OldID))
   )
 trees_3eset <-
-  query_reltable("Trees_3eSET", related_table = trees_2eset, id = "OldId") %>%
+  query_reltable("Trees_3eSET", related_table = trees_2eset, id = "OldId") |>
   bind_rows(
-    query_table("Trees_3eSET", plot_id = "101, 21000", top_x = 10) %>%
+    query_table("Trees_3eSET", plot_id = "101, 21000", top_x = 10) |>
       filter(is.na(.data$OldID))
   )
 
@@ -230,17 +230,17 @@ shoots_3eset <-
   )
 
 
-vegetation <- query_table("Vegetation", plot_id = "101, 21000", top_x = 10) %>%
+vegetation <- query_table("Vegetation", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(
     query_table("Vegetation", plot_id = "11000, 141100, 204, 1005, 2006")
   )
 vegetation_2eset <-
-  query_table("Vegetation_2eSet", plot_id = "101, 21000", top_x = 10) %>%
+  query_table("Vegetation_2eSet", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(
     query_table("Vegetation_2eSet", plot_id = "11000, 141100, 204, 1005, 2006")
   )
 vegetation_3eset <-
-  query_table("Vegetation_3eSet", plot_id = "101, 21000", top_x = 10) %>%
+  query_table("Vegetation_3eSet", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(
     query_table("Vegetation_3eSet", plot_id = "11000, 141100, 204, 1005, 2006")
   )
@@ -248,24 +248,24 @@ vegetation_3eset <-
 herblayer <-
   query_reltable(
     "Herblayer", related_table = vegetation, id = "IDVegetation"
-  ) %>%
+  ) |>
   filter(.data$Species %in% qherbspecies240810$ID)
 herblayer_2eset <-
   query_reltable(
     "Herblayer_2eSet", related_table = vegetation_2eset,
     id = "IDVegetation_2eSet"
-  ) %>%
+  ) |>
   filter(.data$Species %in% qherbspecies240810$ID)
 if (nrow(vegetation_3eset) > 0) {
   herblayer_3eset <-
     query_reltable(
       "Herblayer_3eSet", related_table = vegetation_3eset,
       id = "IDVegetation_3eSet"
-    ) %>%
+    ) |>
     filter(.data$Species %in% qherbspecies240810$ID)
 } else {
   herblayer_3eset <-
-    query_table("Herblayer_3eSet", id = "IDVegetation_3eSet") %>%
+    query_table("Herblayer_3eSet", id = "IDVegetation_3eSet") |>
     filter(.data$Species %in% qherbspecies240810$ID)
 }
 
@@ -355,22 +355,22 @@ height_models_needed <-
   compose_stem_data(
     load_data_dendrometry(path_to_fieldmapdb),
     load_data_shoots(path_to_fieldmapdb)
-  ) %>%
+  ) |>
   distinct(species, forest_reserve, period, plottype)
-height_models1 <- height_models_needed %>%
+height_models1 <- height_models_needed |>
   left_join(
     height_models_complete,
     by = c("species", "forest_reserve", "period", "plottype")
   )
-height_models2 <- height_models1 %>%
-  filter(!is.na(.data$model)) %>%
+height_models2 <- height_models1 |>
+  filter(!is.na(.data$model)) |>
   bind_rows(
-    height_models1 %>%
-      filter(is.na(.data$model)) %>%
-      select(-"model", -"P1", -"P2") %>%
+    height_models1 |>
+      filter(is.na(.data$model)) |>
+      select(-"model", -"P1", -"P2") |>
       left_join(
-        height_models_complete %>%
-          filter(is.na(.data$species)) %>%
+        height_models_complete |>
+          filter(is.na(.data$species)) |>
           select(-"species"),
         by = c("forest_reserve", "period", "plottype")
       )

@@ -96,7 +96,7 @@
 #' @family statistics
 #'
 #' @importFrom assertthat has_name
-#' @importFrom dplyr %>% distinct filter group_by_at left_join mutate select
+#' @importFrom dplyr distinct filter group_by_at left_join mutate select
 #' @importFrom dplyr summarise right_join ungroup vars
 #' @importFrom tidyselect all_of
 #' @importFrom tidyr nest pivot_longer pivot_wider unnest
@@ -136,8 +136,8 @@ create_statistics <- function(
           c("var_name", "var_min", "var_max", "preferred_transformation")
         )
       )
-      var_info <- interval_information %>%
-        filter(.data$var_name == variab) %>%
+      var_info <- interval_information |>
+        filter(.data$var_name == variab) |>
         distinct()
       assert_that(
         nrow(var_info) > 0,
@@ -156,7 +156,7 @@ create_statistics <- function(
       )
       var_min <- sym(var_info$var_min)
       var_max <- sym(var_info$var_max)
-      dataset <- dataset %>%
+      dataset <- dataset |>
         mutate(
           logaritmic = !is.na(var_info$preferred_transformation) &
             var_info$preferred_transformation == "log",
@@ -172,37 +172,37 @@ create_statistics <- function(
               ((log(!!var_max) - log(!!var_min + 1e-10)) / (2 * 1.96)) ^ 2,
               ((!!var_max - !!var_min) / (2 * 1.96)) ^ 2
             )
-        ) %>%
-        nest("{variab}" := c("value", "variance", "logaritmic")) %>%  # nolint: object_name_linter
+        ) |>
+        nest("{variab}" := c("value", "variance", "logaritmic")) |>  # nolint: object_name_linter
         select(-!!var_min, -!!var_max)
     } else {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         mutate(
           logaritmic = FALSE,
           value = !!sym(variab),
           variance = NA
-        ) %>%
-        select(-!!sym(variab)) %>%
+        ) |>
+        select(-!!sym(variab)) |>
         nest("{variab}" := c("value", "variance", "logaritmic"))  # nolint: object_name_linter
     }
   }
 
-  dataset <- dataset %>%
+  dataset <- dataset |>
     select(
       all_of(level), all_of(variables),
       "year"[include_year_range & has_name(dataset, "year")]
-    ) %>%
-    pivot_longer(cols = all_of(variables), names_to = "variable") %>%
+    ) |>
+    pivot_longer(cols = all_of(variables), names_to = "variable") |>
     unnest(cols = "value")
   if (na_rm) {
-    dataset <- dataset %>%
-      filter(!is.na(.data$value)) %>%
+    dataset <- dataset |>
+      filter(!is.na(.data$value)) |>
       right_join(
-        dataset %>%
+        dataset |>
           select(
             all_of(level), "variable", "logaritmic",
             "year"[include_year_range & has_name(dataset, "year")]
-          ) %>%
+          ) |>
           distinct(),
         by = c(
           level, "variable", "logaritmic",
@@ -211,8 +211,8 @@ create_statistics <- function(
       )
   }
 
-  statistics <- dataset %>%
-    group_by_at(vars(c(all_of(level), "variable"))) %>%
+  statistics <- dataset |>
+    group_by_at(vars(c(all_of(level), "variable"))) |>
     summarise(
       n_obs = n(),
       mean = mean(.data$value),
@@ -222,8 +222,8 @@ create_statistics <- function(
       lci = .data$mean - 1.96 * sqrt(.data$variance) / sqrt(n()),
       uci = .data$mean + 1.96 * sqrt(.data$variance) / sqrt(n()),
       logaritmic = unique(.data$logaritmic)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       mean = ifelse(.data$logaritmic, exp(.data$mean), .data$mean),
       lci = ifelse(.data$logaritmic, exp(.data$lci), .data$lci),
@@ -233,13 +233,13 @@ create_statistics <- function(
   if (include_year_range) {
     if (has_name(dataset, "year")) {
       if (!"year" %in% level) {
-        statistics <- dataset %>%
-          group_by_at(vars(all_of(level))) %>%
+        statistics <- dataset |>
+          group_by_at(vars(all_of(level))) |>
           summarise(
             min_year = min(.data$year),
             max_year = max(.data$year)
-          ) %>%
-          ungroup() %>%
+          ) |>
+          ungroup() |>
           left_join(
             statistics,
             by = level

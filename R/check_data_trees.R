@@ -25,7 +25,7 @@
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% anti_join bind_rows count distinct filter left_join
+#' @importFrom dplyr anti_join bind_rows count distinct filter left_join
 #'   mutate select transmute
 #' @importFrom tidyr pivot_longer
 #' @importFrom tidyselect matches where
@@ -122,25 +122,25 @@ check_data_trees <- function(database, forest_reserve = "all") {
   data_shoots <- query_database(database, query_shoots)
 
   con <- connect_to_database(database)
-  data_trees_1986 <- dbGetQuery(con, query_trees_1986) %>%
+  data_trees_1986 <- dbGetQuery(con, query_trees_1986) |>
     mutate(period = 0)
   if (nrow(data_trees_1986) > 0) {
-    data_trees <- data_trees %>%
+    data_trees <- data_trees |>
       bind_rows(
         data_trees_1986
       )
   }
-  data_shoots_1986 <- dbGetQuery(con, query_shoots_1986) %>%
+  data_shoots_1986 <- dbGetQuery(con, query_shoots_1986) |>
     mutate(period = 0)
   if (nrow(data_shoots_1986) > 0) {
-    data_shoots <- data_shoots %>%
+    data_shoots <- data_shoots |>
       bind_rows(
         data_shoots_1986
       )
   }
   dbDisconnect(con)
 
-  incorrect_trees <- data_trees %>%
+  incorrect_trees <- data_trees |>
     # not in A3 or A4
     mutate(
       location =
@@ -168,24 +168,24 @@ check_data_trees <- function(database, forest_reserve = "all") {
           "tree not in A3",
           .data$location
         )
-    ) %>%
+    ) |>
     # shoots not correctly linked with trees
     left_join(
-      data_trees %>%
-        filter(.data$ind_sht_cop == 12) %>%
+      data_trees |>
+        filter(.data$ind_sht_cop == 12) |>
         anti_join(
           data_shoots,
           by = c("plot_id", "X_m" = "x_trees", "Y_m" = "y_trees",
                  "tree_measure_id" = "id_trees", "period")
-        ) %>%
+        ) |>
         select(
           "plot_id", "X_m", "Y_m", "tree_measure_id", "period"
-        ) %>%
+        ) |>
         mutate(
           link_to_layer_shoots = "missing"
         ),
       by = c("plot_id", "X_m", "Y_m", "tree_measure_id", "period")
-    ) %>%
+    ) |>
     mutate(
       # ratio D/H - geen snags
       ratio_dbh_height = round(.data$dbh_mm * pi / (.data$height_m * 10), 1),
@@ -378,35 +378,35 @@ check_data_trees <- function(database, forest_reserve = "all") {
         ),
       tree_measure_id = as.character(.data$tree_measure_id),
       species = as.character(.data$species)
-    ) %>%
+    ) |>
     mutate(
       across(
         where(~ is.numeric(.x)) & !matches(c("plot_id", "period")),
         as.character
       )
-    ) %>%
+    ) |>
     pivot_longer(
       cols =
         c("location", "link_to_layer_shoots", starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field),
       plottype = NULL, remark = NULL
-    ) %>%
+    ) |>
     pivot_longer(
       cols =
         !c("plot_id", "tree_measure_id", "period", "aberrant_field", "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
+    ) |>
     filter(
       .data$aberrant_field == .data$varname |
         .data$aberrant_field %in%
           c("location", "link_to_layer_shoots")
-    ) %>%
+    ) |>
     mutate(
       aberrant_value =
         ifelse(
@@ -415,8 +415,8 @@ check_data_trees <- function(database, forest_reserve = "all") {
           NA,
           .data$aberrant_value
         )
-    ) %>%
-    select(-"varname") %>%
+    ) |>
+    select(-"varname") |>
     distinct()
 
   return(incorrect_trees)

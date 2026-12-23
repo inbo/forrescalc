@@ -21,7 +21,7 @@
 #' @family load
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% mutate
+#' @importFrom dplyr mutate
 #' @importFrom stringr str_replace
 #' @importFrom lubridate month year
 #' @importFrom utils packageVersion
@@ -92,7 +92,7 @@ load_data_deadwood <- function(
 
   data_deadwood <-
     query_database(database, query_deadwood,
-                   selection = selection, add_fields = add_fields) %>%
+                   selection = selection, add_fields = add_fields) |>
     mutate(
       year = as.integer(
         year(.data$date_dendro) - (month(.data$date_dendro) < 5)

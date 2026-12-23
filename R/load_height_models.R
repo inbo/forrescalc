@@ -12,7 +12,7 @@
 #'
 #' @return Dataframe with height model data
 #'
-#' @importFrom dplyr %>% distinct mutate relocate select transmute
+#' @importFrom dplyr distinct mutate relocate select transmute
 #' @importFrom httr content GET stop_for_status
 #' @importFrom jsonlite fromJSON
 #' @importFrom rlang .data
@@ -67,20 +67,20 @@ load_height_models <- function(example_dataset = FALSE) {
   heightmodels <-
     data.frame(
       filename = tablelist
-    ) %>%
+    ) |>
     mutate(
       x = str_split(.data$filename, "_"),
       plottype = sapply(.data$x, `[`, 3),
       period = as.integer(sapply(.data$x, `[`, 4)),
       path_file = sprintf(path_to_height_models, .data$filename)
-    ) %>%
-    select(-"x") %>%
+    ) |>
+    select(-"x") |>
     mutate(
       data = map(.data$path_file, add_models)
-    ) %>%
-    unnest(cols = c("data")) %>%
-    select(-"filename", -"path_file") %>%
-    distinct() %>%
+    ) |>
+    unnest(cols = c("data")) |>
+    select(-"filename", -"path_file") |>
+    distinct() |>
     relocate("forest_reserve", .before = "plottype")
   if (nrow(heightmodels) == 0) {
     warning("No height models (.xlsx files) found on the given path.")
@@ -100,7 +100,7 @@ add_models <- function(path_file) {
   read_csv2(
     path_file, show_col_types = FALSE,
     locale = locale(decimal_mark = ",", grouping_mark = ".")
-  ) %>%
+  ) |>
     transmute(
       forest_reserve = .data$BR,
       species =

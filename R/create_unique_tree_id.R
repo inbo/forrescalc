@@ -24,14 +24,14 @@
 #' @family utils
 #'
 #' @importFrom assertthat assert_that has_name
-#' @importFrom dplyr %>% distinct filter group_by left_join mutate n select
+#' @importFrom dplyr distinct filter group_by left_join mutate n select
 #'   transmute ungroup
 #' @importFrom rlang .data
 #' @importFrom tidyselect ends_with
 #'
 create_unique_tree_id <- function(data_dendro) {
 
-  status_tree <- data_dendro %>%
+  status_tree <- data_dendro |>
     mutate(
       tree_id =
         ifelse(
@@ -45,20 +45,20 @@ create_unique_tree_id <- function(data_dendro) {
   lookup_tree_id <- function(dataset) {
     if (any(is.na(dataset$tree_id))) {
       n_na_dataset <- sum(is.na(dataset$tree_id))
-      dataset <- dataset %>%
+      dataset <- dataset |>
         left_join(
-          dataset %>%
+          dataset |>
             transmute(
               .data$plot_id, .data$tree_measure_id,
               .data$tree_id, .data$old_id,
               period = .data$period + 1
-            ) %>%
-            filter(!is.na(.data$tree_id)) %>%
+            ) |>
+            filter(!is.na(.data$tree_id)) |>
             distinct(),
           by = c("plot_id", "old_id" = "tree_measure_id",
                  "period"),
           suffix = c("", "_oldid")
-        ) %>%
+        ) |>
         mutate(
           tree_id =
             ifelse(
@@ -66,7 +66,7 @@ create_unique_tree_id <- function(data_dendro) {
               .data$tree_id_oldid,
               .data$tree_id
             )
-        ) %>%
+        ) |>
         select(-"tree_id_oldid", -"old_id_oldid")
       if (sum(is.na(dataset$tree_id)) < n_na_dataset) {
         dataset <- lookup_tree_id(dataset)

@@ -71,7 +71,6 @@ importFrom(assertthat,
   has_name
 )
 importFrom(dplyr,
-  "%>%",
   across,
   all_vars,
   anti_join,

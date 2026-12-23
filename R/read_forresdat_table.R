@@ -64,7 +64,7 @@ read_forresdat_table <- function(
   )
   dataset <- read_csv(file.path(path_to_forresdat, paste0(tablename, ".csv")))
   if (has_name(dataset, "plottype") && var_plottype != "all") {
-    dataset <- dataset %>%
+    dataset <- dataset |>
       filter(.data$plottype == var_plottype)
   } else {
     if (var_plottype != "all") {
@@ -83,17 +83,17 @@ read_forresdat_table <- function(
         "No column 'plot_id' in the requested table, please add 'join_plotinfo = FALSE'" #nolint: line_length_linter
     )
     if (has_name(dataset, "plottype")) {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         select(-"plottype")
     }
     if (has_name(dataset, "period")) {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         left_join(
           read_csv(file.path(path_to_forresdat, "plotinfo.csv")),
           by = c("plot_id", "period")
         )
     } else {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         left_join(
           read_csv(file.path(path_to_forresdat, "plotinfo.csv")),
           by = "plot_id"

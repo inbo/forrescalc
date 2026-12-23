@@ -37,17 +37,17 @@
 #' @export
 #' @family subfunction
 #'
-#' @importFrom dplyr %>% distinct filter group_by n_distinct select summarise
+#' @importFrom dplyr distinct filter group_by n_distinct select summarise
 #'   ungroup
 #' @importFrom rlang .data
 #'
 calc_reg_core_area_species <- function(data_regeneration) {
   check_forrescalc_version_attr(data_regeneration)
-  no_subcircle <- data_regeneration %>%
+  no_subcircle <- data_regeneration |>
     filter(
       is.na(.data$subcircle),
       .data$nr_of_regeneration != 0
-    ) %>%
+    ) |>
     distinct(.data$plot_id)
   if (nrow(no_subcircle) > 0) {
     warning(
@@ -57,15 +57,15 @@ calc_reg_core_area_species <- function(data_regeneration) {
       )
     )
   }
-  unique_plotarea_ha <- data_regeneration %>%
+  unique_plotarea_ha <- data_regeneration |>
     group_by(
       .data$plot_id, .data$year, .data$period, .data$subplot_id, .data$subcircle
-    ) %>%
+    ) |>
     summarise(
       n_plotarea_ha = n_distinct(.data$plotarea_ha),
       n_plottype = n_distinct(.data$plottype)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     filter(.data$n_plotarea_ha > 1 | .data$n_plottype > 1)
   if (nrow(unique_plotarea_ha) > 0) {
     warning(
@@ -75,8 +75,8 @@ calc_reg_core_area_species <- function(data_regeneration) {
       )
     )
   }
-  by_plot_species <- data_regeneration %>%
-    group_by(.data$plot_id, .data$period) %>%
+  by_plot_species <- data_regeneration |>
+    group_by(.data$plot_id, .data$period) |>
     mutate(
       n_subplots = n_distinct(.data$subplot_id),
       min_number_established =
@@ -103,11 +103,11 @@ calc_reg_core_area_species <- function(data_regeneration) {
       rubbing_damage_seedlings =
         ifelse(is.na(.data$subcircle) | .data$subcircle == "A1",
                .data$rubbing_damage_number, NA)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     group_by(
       .data$plottype, .data$plot_id, .data$period, .data$year, .data$species
-    ) %>%
+    ) |>
     summarise(
       nr_of_subplots_with_regeneration = n_distinct(.data$subplot_id),
       perc_subplots_with_regeneration =
@@ -134,8 +134,8 @@ calc_reg_core_area_species <- function(data_regeneration) {
       not_na_rubbing_seedlings = sum(!is.na(.data$rubbing_damage_seedlings)),
       approx_nr_established = sum(.data$approx_nr_established, na.rm = TRUE),
       approx_nr_seedlings = sum(.data$approx_nr_seedlings, na.rm = TRUE)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       mean_number_established = .data$established_interval$sum,
       lci_number_established = .data$established_interval$lci,
@@ -169,7 +169,7 @@ calc_reg_core_area_species <- function(data_regeneration) {
           0,
           .data$rubbing_damage_nr_seedlings
         )
-    ) %>%
+    ) |>
     mutate(
       mean_number_established = ifelse(
         is.na(.data$mean_number_established) & .data$mean_number_seedlings > 0,
@@ -259,7 +259,7 @@ calc_reg_core_area_species <- function(data_regeneration) {
           .data$approx_nr_seedlings,
         100
       )
-    ) %>%
+    ) |>
     select(
       "plottype", "plot_id", "period", "year", "species",
       "nr_of_subplots_with_regeneration", "perc_subplots_with_regeneration",

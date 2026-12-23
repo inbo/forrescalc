@@ -23,25 +23,25 @@
 #'
 #' @importFrom readr read_csv2
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% left_join mutate select
+#' @importFrom dplyr left_join mutate select
 #'
 # nolint end
 calc_stem_volume <- function(data_stems) {
 
   check_forrescalc_version_attr(data_stems)
-  data_stems <- data_stems %>%
+  data_stems <- data_stems |>
     # (1) calculate bole volume - tariff 1 entry
     left_join(
       suppressMessages(
         read_csv2(
           system.file("extdata/tariffs1entry.csv", package = "forrescalc")
         )
-      ) %>%
+      ) |>
         select(
           -"name_nl", -"tariff_id", -"tariff_group", -"source"
         ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       perimeter = pi * .data$dbh_mm / 10,
       vol_bole_t1_m3 =
@@ -50,31 +50,31 @@ calc_stem_volume <- function(data_stems) {
       # vol_bole_t1/t2_m3 set to a minimum of 0.001
       # as every bole (minimum dbh is 5 cm) has a  minimal volume
       vol_bole_t1_m3 = pmax(0.001, .data$vol_bole_t1_m3)
-    ) %>%
+    ) |>
     select(
       -"a", -"b", -"c", -"d"
-    ) %>%
+    ) |>
     # (2) calculate crown volume - tariff 1 entry
     left_join(
       suppressMessages(
         read_csv2(
           system.file("extdata/tariffs1entry_crown.csv", package = "forrescalc")
         )
-      ) %>%
+      ) |>
         select(
           -"name_nl", -"tariff_id", -"tariff_group", -"source"
         ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       vol_crown_m3 =
         .data$a + .data$b * .data$perimeter + .data$c * .data$perimeter ^ 2 +
         .data$d * .data$perimeter ^ 3,
       vol_crown_m3 = pmax(0, .data$vol_crown_m3)
-    ) %>%
+    ) |>
     select(
       -"a", -"b", -"c", -"d"
-    ) %>%
+    ) |>
     # (3) calculate bole volume - tariff 2 entries
     left_join(
       suppressMessages(
@@ -83,24 +83,24 @@ calc_stem_volume <- function(data_stems) {
         )
       ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       perimeter_150 = (.data$perimeter - .data$a) / .data$b
-    ) %>%
+    ) |>
     select(
       -"a", -"b"
-    ) %>%
+    ) |>
     left_join(
       suppressMessages(
         read_csv2(
           system.file("extdata/tariffs2entries.csv", package = "forrescalc")
         )
-      ) %>%
+      ) |>
         select(
           -"name_nl", -"tariff_id", -"tariff_group", -"source"
         ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       perimeter =
         ifelse(.data$formula == 3, .data$perimeter_150, .data$perimeter),
@@ -137,12 +137,12 @@ calc_stem_volume <- function(data_stems) {
           .data$vol_bole_t1_m3,
           .data$vol_bole_t2_m3
         )
-    ) %>%
+    ) |>
     select(
       -"a", -"b", -"c", -"d", -"e", -"f", -"g",
       -"formula", -"d_cm", -"perimeter", -"perimeter_150",
       -"vol_bole_t1_m3", -"vol_bole_t2_m3"
-    ) %>%
+    ) |>
     mutate(
       # (4) volume correction for snags
       # crown volume = 0

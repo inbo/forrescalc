@@ -40,7 +40,7 @@
 #' @family subfunction
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% bind_rows filter inner_join mutate relocate select
+#' @importFrom dplyr bind_rows filter inner_join mutate relocate select
 #' @importFrom assertthat has_name
 #'
 compose_stem_data <- function(
@@ -65,25 +65,25 @@ compose_stem_data <- function(
     )
   } else {
     if (has_name(data_dendro, extra_vars)) {
-      data_dendro <- data_dendro %>% select(-all_of(extra_vars))
+      data_dendro <- data_dendro |> select(-all_of(extra_vars))
     }
     if (has_name(data_shoots, extra_vars_shoots)) {
-      data_shoots <- data_shoots %>% select(-all_of(extra_vars_shoots))
+      data_shoots <- data_shoots |> select(-all_of(extra_vars_shoots))
     }
   }
   attributes <-
     compare_attributes(
       data_dendro, data_shoots, "data_dendro", "data_shoots"
     )
-  stem_data <- data_dendro %>%
-    filter(.data$ind_sht_cop != 12) %>%
+  stem_data <- data_dendro |>
+    filter(.data$ind_sht_cop != 12) |>
     bind_rows(
-      data_dendro %>%
+      data_dendro |>
         select(-"dbh_mm", -"height_m",
-               -"intact_snag", -"decaystage") %>%
-        filter(.data$ind_sht_cop == 12) %>%
+               -"intact_snag", -"decaystage") |>
+        filter(.data$ind_sht_cop == 12) |>
         inner_join(data_shoots, by = c("plot_id", "tree_measure_id", "period"))
-    ) %>%
+    ) |>
     mutate(
       dbh_class_5cm = give_diamclass_5cm(.data$dbh_mm),
       basal_area_m2 = pi * (.data$dbh_mm / 2000) ^ 2,
@@ -131,12 +131,12 @@ compose_stem_data <- function(
           .data$totalplotarea_ha,
           .data$plotarea_ha
         )
-    ) %>%
-    relocate("shoot_measure_id", .after = "old_id") %>%
+    ) |>
+    relocate("shoot_measure_id", .after = "old_id") |>
     relocate(
       all_of(c("dbh_class_5cm", "basal_area_m2")), .after = "decaystage"
-    ) %>%
-    relocate("plotarea_ha", .after = "totalplotarea_ha") %>%
+    ) |>
+    relocate("plotarea_ha", .after = "totalplotarea_ha") |>
     relocate(
       c("subcircle", "subcirclearea_ha"), .before = "r_A1"
     )
@@ -149,7 +149,7 @@ compose_stem_data <- function(
         "remark_shoots", "common_remark_shoots")
     )
   ) {
-    stem_data <- stem_data %>%
+    stem_data <- stem_data |>
       mutate(
         iufro_hght =
           ifelse(is.na(.data$iufro_hght_shoots),

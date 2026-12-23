@@ -41,7 +41,7 @@
 #' @family subfunction
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% bind_rows filter left_join mutate select
+#' @importFrom dplyr bind_rows filter left_join mutate select
 #'
 calc_variables_stem_level <- function(data_stems, height_model) {
 
@@ -51,25 +51,25 @@ calc_variables_stem_level <- function(data_stems, height_model) {
       data_stems, height_model, "data_stems", "height_model"
     )
   # (1) calculate height using height models (calc_height_r)
-  data_stems1 <- data_stems %>%
+  data_stems1 <- data_stems |>
     left_join(
       height_model,
       by = c("species", "forest_reserve", "period", "plottype")
     )
 
-  data_stems2 <- data_stems1 %>%
-    filter(!is.na(.data$model)) %>%
+  data_stems2 <- data_stems1 |>
+    filter(!is.na(.data$model)) |>
     bind_rows(
-      data_stems1 %>%
-        filter(is.na(.data$model)) %>%
-        select(-"model", -"P1", -"P2") %>%
+      data_stems1 |>
+        filter(is.na(.data$model)) |>
+        select(-"model", -"P1", -"P2") |>
         left_join(
-          height_model %>%
-            filter(is.na(.data$species)) %>%
+          height_model |>
+            filter(is.na(.data$species)) |>
             select(-"species"),
           by = c("forest_reserve", "period", "plottype")
         )
-    ) %>%
+    ) |>
     mutate(
       calc_height_r =
         ifelse(
@@ -84,11 +84,11 @@ calc_variables_stem_level <- function(data_stems, height_model) {
         ifelse(is.na(.data$calc_height_r)
                , pmax(1.3, .data$calc_height_fm)
                , pmax(1.3, .data$calc_height_r))
-    ) %>%
+    ) |>
     select(
       -"model", -"P1", -"P2"
     )
-  data_stems2 <- calc_stem_volume(data_stems2) %>%
+  data_stems2 <- calc_stem_volume(data_stems2) |>
     mutate(
       # volume correction for broken crown or branches
       reduction_crown =
@@ -101,7 +101,7 @@ calc_variables_stem_level <- function(data_stems, height_model) {
       vol_crown_m3 = .data$vol_crown_m3 * (1 - .data$reduction_branch),
       # total volume
       vol_tot_m3 = .data$vol_bole_m3 + .data$vol_crown_m3
-    ) %>%
+    ) |>
     # (3) results per hectare
     mutate(
       stem_number_alive_ha = ifelse(
@@ -144,7 +144,7 @@ calc_variables_stem_level <- function(data_stems, height_model) {
         .data$vol_bole_m3 / .data$plotarea_ha,
         0
       )
-    ) %>%
+    ) |>
     select(
       -"calc_height_fm", -"calc_height_r", -"dh_model",
       -"reduction_crown", -"reduction_branch"

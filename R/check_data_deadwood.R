@@ -21,7 +21,7 @@
 #' @family check
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% filter group_by left_join mutate select summarise
+#' @importFrom dplyr filter group_by left_join mutate select summarise
 #'   ungroup
 #' @importFrom tidyr pivot_longer
 #'
@@ -57,14 +57,14 @@ check_data_deadwood <- function(database, forest_reserve = "all") {
     query_database(database, query_deadwood, selection = selection)
   data_deadwood_diameters <- query_database(database, query_deadwood_diameters)
 
-  incorrect_deadwood <- data_deadwood %>%
+  incorrect_deadwood <- data_deadwood |>
     left_join(
-      data_deadwood_diameters %>%
-        group_by(.data$plot_id, .data$lying_deadw_id) %>%
-        summarise(max_diameter_mm = max(.data$diameter_mm)) %>%
+      data_deadwood_diameters |>
+        group_by(.data$plot_id, .data$lying_deadw_id) |>
+        summarise(max_diameter_mm = max(.data$diameter_mm)) |>
         ungroup(),
       by = c("plot_id", "lying_deadw_id")
-    ) %>%
+    ) |>
     mutate(
       field_max_diameter_mm =
         ifelse(is.na(.data$max_diameter_mm), "missing", NA),
@@ -118,24 +118,24 @@ check_data_deadwood <- function(database, forest_reserve = "all") {
         "tree not alive",
         .data$field_decay_stage
       )
-    ) %>%
+    ) |>
     pivot_longer(
       cols = c(starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field),
       plottype = NULL
-    ) %>%
+    ) |>
     pivot_longer(
       cols =
         !c("plot_id", "lying_deadw_id", "period", "aberrant_field", "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
-    filter(.data$aberrant_field == .data$varname) %>%
+    ) |>
+    filter(.data$aberrant_field == .data$varname) |>
     select(-"varname")
 
   return(incorrect_deadwood)

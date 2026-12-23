@@ -29,55 +29,55 @@
 #'
 #' @noRd
 #'
-#' @importFrom dplyr %>% distinct filter group_by_at inner_join left_join
+#' @importFrom dplyr distinct filter group_by_at inner_join left_join
 #' @importFrom dplyr mutate select_at summarise ungroup
 #' @importFrom readr read_delim
 #' @importFrom rlang .data
 #'
 select_for_das_indicator <- function(data_to_select, grouping_vars) {
-  selected_groups <- data_to_select  %>%
-    group_by_at(grouping_vars) %>%
+  selected_groups <- data_to_select  |>
+    group_by_at(grouping_vars) |>
     summarise(
       dbh_mm_average = mean(.data$dbh_mm)
-    ) %>%
-    ungroup() %>%
-    filter(.data$dbh_mm_average > 200 & .data$dbh_mm_average < 700) %>%
-    select_at(grouping_vars) %>%
-    distinct() %>%
-    inner_join(data_to_select, by = grouping_vars) %>%
+    ) |>
+    ungroup() |>
+    filter(.data$dbh_mm_average > 200 & .data$dbh_mm_average < 700) |>
+    select_at(grouping_vars) |>
+    distinct() |>
+    inner_join(data_to_select, by = grouping_vars) |>
     left_join(
       read_delim(
         system.file("extdata/das_tree_groups.csv", package = "forrescalc"),
         delim = ";", col_types = "cd"
       ),
       by = "species"
-    ) %>%
-    group_by_at(c(grouping_vars, "group", "plot_id")) %>%
+    ) |>
+    group_by_at(c(grouping_vars, "group", "plot_id")) |>
     summarise(
       basal_area_m2_ha = sum(.data$basal_area_alive_m2_ha)
-    ) %>%
-    ungroup() %>%
-    group_by_at(c(grouping_vars, "group")) %>%
+    ) |>
+    ungroup() |>
+    group_by_at(c(grouping_vars, "group")) |>
     summarise(
       basal_area_m2_ha = mean(.data$basal_area_m2_ha)
-    ) %>%
-    ungroup() %>%
-    group_by_at(grouping_vars) %>%
+    ) |>
+    ungroup() |>
+    group_by_at(grouping_vars) |>
     mutate(
       basal_area_proportion =
         .data$basal_area_m2_ha / sum(.data$basal_area_m2_ha)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     filter(
       !is.na(.data$group) | .data$basal_area_proportion <= 0.95,
       is.na(.data$group) | .data$basal_area_proportion <= 0.98
-    ) %>%
-    group_by_at(grouping_vars) %>%
+    ) |>
+    group_by_at(grouping_vars) |>
     summarise(
       total_proportion = sum(.data$basal_area_proportion)
-    ) %>%
-    ungroup() %>%
-    filter(.data$total_proportion > 0.9) %>%
+    ) |>
+    ungroup() |>
+    filter(.data$total_proportion > 0.9) |>
     # == 1 drops some results due to rounding
     select_at(grouping_vars)
 

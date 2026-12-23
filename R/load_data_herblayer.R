@@ -27,7 +27,7 @@
 #' @family load
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% mutate select
+#' @importFrom dplyr mutate select
 #' @importFrom lubridate year
 #' @importFrom utils packageVersion
 #'
@@ -85,7 +85,7 @@ load_data_herblayer <- function(
       %3$s;"
 
   data_herblayer <-
-    query_database(database, query_herblayer, selection = selection) %>%
+    query_database(database, query_herblayer, selection = selection) |>
     mutate(
       year = as.integer(year(.data$date_vegetation)),
       year = ifelse(is.na(.data$year), .data$year_main_survey, .data$year),
@@ -113,8 +113,8 @@ load_data_herblayer <- function(
         gsub(",", ".", .data$coverage_class_average)
       ) * 100,
       coverage_class_average = NULL
-    ) %>%
-    select(-"year_main_survey") %>%
+    ) |>
+    select(-"year_main_survey") |>
     filter(!is.na(.data$year))
 
   attr(data_herblayer, "database") <-
