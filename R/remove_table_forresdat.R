@@ -29,7 +29,7 @@
 #' git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
 #'
 #' remove_table_forresdat(
-#'   tables = c("qCoverHerbs", "qtotalCover"),
+#'   tables = c("qcover_herbs", "qtotal_cover"),
 #'   repo_path = path_to_forresdat
 #' )
 #' }
