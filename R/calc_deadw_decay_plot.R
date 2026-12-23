@@ -49,7 +49,11 @@ calc_deadw_decay_plot <- function(
       summarise(
         vol_log_m3_ha = sum(.data$calc_volume_m3 / .data$plotarea_ha)
       ) %>%
-      ungroup()
+      ungroup() %>%
+      filter(
+        !((is.na(.data$decaystage) | .data$decaystage == 16)
+          & .data$vol_log_m3_ha == 0)
+      )
   }
 
   if (is.data.frame(data_dendro_calc)) {
@@ -66,7 +70,11 @@ calc_deadw_decay_plot <- function(
         vol_dead_standing_m3_ha = sum(.data$vol_dead_standing_m3_ha),
         vol_bole_dead_m3_ha = sum(.data$vol_bole_dead_m3_ha)
       ) %>%
-      ungroup()
+      ungroup() %>%
+      filter(
+        !((is.na(.data$decaystage) | .data$decaystage == 16)
+          & .data$vol_dead_standing_m3_ha == 0)
+      )
   }
 
   if (is.data.frame(data_deadwood)) {
