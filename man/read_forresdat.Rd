@@ -54,7 +54,7 @@ which can easily be joined to other tables on \code{plot_id} and \code{period}
 \examples{
 library(forrescalc)
 datapackage <- read_forresdat()
-frictionless::resources(datapackage)
+frictionless::resource_names(datapackage)
 attr(datapackage, "forresdat")
 
 }

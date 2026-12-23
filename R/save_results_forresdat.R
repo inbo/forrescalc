@@ -56,8 +56,8 @@
 #' @importFrom dplyr across arrange bind_rows left_join
 #' @importFrom git2r add checkout commit branches pull push repository
 #' @importFrom readxl excel_sheets read_xlsx
-#' @importFrom frictionless add_resource create_schema get_schema read_package
-#'   read_resource remove_resource resources write_package
+#' @importFrom frictionless add_resource create_schema schema read_package
+#'   read_resource remove_resource resource_names write_package
 #' @importFrom purrr imap
 #' @importFrom tidyselect all_of
 #'
@@ -86,13 +86,13 @@ save_results_forresdat <- function(
     sorting <- sorting_max[sorting_max %in% colnames(table_results)]
     table_results <- table_results |>
       arrange(across(all_of(sorting)))
-    if (tablename %in% resources(package)) {
+    if (tablename %in% resource_names(package)) {
       colnames_forresdat <- colnames(read_resource(package, tablename))
       table_results <-
         compare_colnames_forresdat(
           table_results, tablename, colnames_forresdat, strict
         )
-      schema_forresdat <- get_schema(package, tablename)
+      schema_forresdat <- schema(package, tablename)
       package <- package |>
         remove_resource(tablename)
       file.remove(file.path(repo_path, "data", paste0(tablename, ".csv")))
@@ -161,9 +161,9 @@ save_results_forresdat <- function(
         height_model = attr(table_results, "heightmodels")
       )
     if (has_name(metadata_tables, "Attention")) {
-      package$resources[[which(resources(package) == tablename)]] <-
+      package$resources[[which(resource_names(package) == tablename)]] <-
         append(
-          package$resources[[which(resources(package) == tablename)]],
+          package$resources[[which(resource_names(package) == tablename)]],
           c(
             attention = metadata_tables[
               !is.na(metadata_tables$Table) &

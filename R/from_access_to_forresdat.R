@@ -20,8 +20,8 @@
 #' @importFrom dplyr arrange bind_rows left_join
 #' @importFrom git2r add branches checkout commit pull push repository
 #' @importFrom DBI dbDisconnect dbReadTable
-#' @importFrom frictionless add_resource create_schema get_schema read_package
-#'   read_resource remove_resource resources write_package
+#' @importFrom frictionless add_resource create_schema schema read_package
+#'   read_resource remove_resource resource_names write_package
 #' @importFrom purrr imap
 #' @importFrom readxl excel_sheets read_xlsx
 #'
@@ -81,13 +81,13 @@ from_access_to_forresdat <- function(
       "^(q?)_", "\\1",
       tolower(gsub("([a-z])([A-Z])([a-z])", "\\1_\\2\\3", tablename_fd))
     )
-    if (tablename_fd %in% resources(package)) {
+    if (tablename_fd %in% resource_names(package)) {
       colnames_forresdat <- colnames(read_resource(package, tablename_fd))
       table <-
         compare_colnames_forresdat(
           table, tablename_fd, colnames_forresdat, strict
         )
-      schema_forresdat <- get_schema(package, tablename_fd)
+      schema_forresdat <- schema(package, tablename_fd)
       package <- package |>
         remove_resource(tablename_fd)
       file.remove(file.path(repo_path, "data", paste0(tablename_fd, ".csv")))

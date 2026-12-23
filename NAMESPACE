@@ -105,11 +105,11 @@ importFrom(dplyr,
 importFrom(frictionless,
   add_resource,
   create_schema,
-  get_schema,
   read_package,
   read_resource,
   remove_resource,
-  resources,
+  resource_names,
+  schema,
   write_package
 )
 importFrom(fs,path_home)

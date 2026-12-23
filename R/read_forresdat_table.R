@@ -42,7 +42,7 @@
 #'
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr select
-#' @importFrom frictionless read_package resources
+#' @importFrom frictionless read_package resource_names
 #' @importFrom readr read_csv
 #'
 read_forresdat_table <- function(
@@ -59,7 +59,7 @@ read_forresdat_table <- function(
     )
   datapackage <- read_package(file.path(path_to_forresdat, "datapackage.json"))
   assert_that(
-    tablename %in% resources(datapackage),
+    tablename %in% resource_names(datapackage),
     msg = sprintf("table %s is not present in forresdat", tablename)
   )
   dataset <- read_csv(file.path(path_to_forresdat, paste0(tablename, ".csv")))

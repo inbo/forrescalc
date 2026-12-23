@@ -16,7 +16,8 @@
 #'
 #' @importFrom assertthat has_name
 #' @importFrom git2r add branches checkout commit pull push repository
-#' @importFrom frictionless read_package remove_resource resources write_package
+#' @importFrom frictionless read_package remove_resource resource_names
+#' @importFrom frictionless write_package
 #'
 #' @examples
 #' \dontrun{
@@ -50,7 +51,7 @@ remove_table_forresdat <- function(
   pull(repo, credentials = get_cred(repo))
   package <- read_package(file.path(repo_path, "data", "datapackage.json"))
   for (tablename in tables) {
-    if (tablename %in% resources(package)) {
+    if (tablename %in% resource_names(package)) {
       package <- package |>
         remove_resource(tablename)
       file.remove(file.path(repo_path, "data", paste0(tablename, ".csv")))
