@@ -124,7 +124,8 @@ data_dendro |>
   left_join(data_dendro, by = c("forest_reserve", "year", "period")) |>
   left_join(
     read_csv2(system.file("./extdata/das_tree_groups.csv",
-                          package = "forrescalc")),
+                          package = "forrescalc"),
+              show_col_types = FALSE),
     by = "species"
   ) |>
   group_by(forest_reserve, year, period, dbh_mm_average, group) |>

@@ -62,7 +62,10 @@ read_forresdat_table <- function(
     tablename %in% resource_names(datapackage),
     msg = sprintf("table %s is not present in forresdat", tablename)
   )
-  dataset <- read_csv(file.path(path_to_forresdat, paste0(tablename, ".csv")))
+  dataset <- read_csv(
+    file.path(path_to_forresdat, paste0(tablename, ".csv")),
+    show_col_types = FALSE
+  )
   if (has_name(dataset, "plottype") && var_plottype != "all") {
     dataset <- dataset |>
       filter(.data$plottype == var_plottype)
@@ -89,13 +92,19 @@ read_forresdat_table <- function(
     if (has_name(dataset, "period")) {
       dataset <- dataset |>
         left_join(
-          read_csv(file.path(path_to_forresdat, "plotinfo.csv")),
+          read_csv(
+            file.path(path_to_forresdat, "plotinfo.csv"),
+            show_col_types = FALSE
+          ),
           by = c("plot_id", "period")
         )
     } else {
       dataset <- dataset |>
         left_join(
-          read_csv(file.path(path_to_forresdat, "plotinfo.csv")),
+          read_csv(
+            file.path(path_to_forresdat, "plotinfo.csv"),
+            show_col_types = FALSE
+          ),
           by = "plot_id"
         )
     }

@@ -35,12 +35,11 @@
 load_height_models <- function(example_dataset = FALSE) {
   if (example_dataset == TRUE) {
     height_models <-
-      suppressMessages(
-        read_csv2(
-          system.file(
-            "example/database/height_models.csv", package = "forrescalc"
-          )
-        )
+      read_csv2(
+        system.file(
+          "example/database/height_models.csv", package = "forrescalc"
+        ),
+        show_col_types = FALSE
       )
     return(height_models)
   }
