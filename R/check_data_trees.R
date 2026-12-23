@@ -199,7 +199,11 @@ check_data_trees <- function(database, forest_reserve = "all") {
           .data$ratio_dbh_height > 16.5 & .data$intact_snag == 11,
           "tree too thick and low", .data$field_ratio_dbh_height
         ),
-      field_dbh_mm = ifelse(is.na(.data$dbh_mm), "missing", NA),
+      field_dbh_mm = ifelse(
+        is.na(.data$dbh_mm) &
+          (is.na(.data$ind_sht_cop) | .data$ind_sht_cop != 12),
+        "missing", NA
+      ),
       field_dbh_mm =
         ifelse(
           !is.na(.data$dbh_mm) & .data$dbh_mm > 2000,
