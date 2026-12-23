@@ -18,7 +18,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_regeneration_CA <-
@@ -26,13 +26,14 @@
 #' calc_reg_core_area_height_spec(data_regeneration_CA)
 #'
 #' @export
+#' @family subfunction
 #'
-#' @importFrom dplyr %>% group_by n_distinct select summarise ungroup
+#' @importFrom dplyr group_by n_distinct select summarise ungroup
 #' @importFrom rlang .data
 #'
 calc_reg_core_area_height_spec <- function(data_regeneration) {
   check_forrescalc_version_attr(data_regeneration)
-  by_plot_species <- data_regeneration %>%
+  by_plot_species <- data_regeneration |>
     mutate(
       nr_tmp =
         ifelse(
@@ -40,16 +41,16 @@ calc_reg_core_area_height_spec <- function(data_regeneration) {
           .data$nr_of_regeneration,
           .data$approx_nr_regeneration
         )
-    ) %>%
-    group_by(.data$plottype, .data$plot_id, .data$period) %>%
+    ) |>
+    group_by(.data$plottype, .data$plot_id, .data$period) |>
     mutate(
       n_subplots = n_distinct(.data$subplot_id)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     group_by(
       .data$plottype, .data$plot_id, .data$period, .data$year,
       .data$height_class, .data$species, .data$plotarea_ha
-    ) %>%
+    ) |>
     summarise(
       nr_of_subplots_with_regeneration = n_distinct(.data$subplot_id),
       perc_subplots_with_regeneration =
@@ -58,17 +59,19 @@ calc_reg_core_area_height_spec <- function(data_regeneration) {
         sum(.data$approx_nr_regeneration) / unique(.data$plotarea_ha),
       approx_rubbing_damage_perc = pmin(
         sum(.data$rubbing_damage_number, na.rm = TRUE) * 100 /
-        sum(.data$nr_tmp, na.rm = TRUE), 100),
-      rubbing_damage_number = sum(.data$rubbing_damage_number, na.rm = TRUE),
+          sum(.data$nr_tmp, na.rm = TRUE),
+        100
+      ),
       not_na_rubbing = sum(!is.na(.data$rubbing_damage_number)),
+      rubbing_damage_number = sum(.data$rubbing_damage_number, na.rm = TRUE),
       interval =
         sum_intervals(
           var_min = .data$min_number_of_regeneration,
           var_max = .data$max_number_of_regeneration,
           transformation = "log", na_rm = TRUE
         )
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       rubbing_damage_number_ha =
         .data$rubbing_damage_number / .data$plotarea_ha,
@@ -80,8 +83,14 @@ calc_reg_core_area_height_spec <- function(data_regeneration) {
           .data$not_na_rubbing > 0,
           .data$approx_rubbing_damage_perc,
           NA
+        ),
+      rubbing_damage_number_ha =
+        ifelse(
+          .data$not_na_rubbing > 0,
+          .data$rubbing_damage_number_ha,
+          NA
         )
-    ) %>%
+    ) |>
     select(
       -"interval", -"plotarea_ha",
       -"not_na_rubbing", -"rubbing_damage_number"

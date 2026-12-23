@@ -12,7 +12,6 @@
 # step 2: run this code to add the first version of the datapackage to a
 # branch develop (that will be added by the script)
 
-library(tidyverse)
 library(git2r)
 library(frictionless)
 library(DBI)
@@ -29,7 +28,7 @@ con <- forrescalc:::connect_to_database(path_to_fieldmapdb)
 q_plottype <- dbReadTable(con, "qPlotType")
 dbDisconnect(con)
 
-forresdat <- create_package() %>%
+forresdat <- create_package() |>
   add_resource(
     resource_name = "q_plot_type",
     data = q_plottype,

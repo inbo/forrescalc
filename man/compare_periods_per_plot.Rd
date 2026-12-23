@@ -47,13 +47,18 @@ variables added to \code{measure_vars} and \code{period}.
 library(forrescalc)
 library(dplyr)
 treenr_by_plot <-
-  read_forresdat_table(tablename = "dendro_by_plot") \%>\%
+  read_forresdat_table(tablename = "dendro_by_plot") |>
   select(
     period, year, plot_id, number_of_tree_species, number_of_trees_ha
-  ) \%>\%
+  ) |>
   distinct()
 compare_periods_per_plot(
   treenr_by_plot, c("year", "number_of_tree_species", "number_of_trees_ha")
 )
 
 }
+\seealso{
+Other statistics:
+\code{\link[=create_statistics]{create_statistics()}}
+}
+\concept{statistics}

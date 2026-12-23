@@ -4,6 +4,8 @@
 #' (or an SQLite database) and saves them in the git repository `forresdat`.
 #' Table names in camel case in the database are renamed to snake case before
 #' saving in `forresdat`.
+#' For table names containing 2 capitals, an underscore is placed behind the
+#' 2 capitals (and not before).
 #'
 #' @param tables vector with table names of tables that should be moved
 #' @inheritParams load_data_dendrometry
@@ -12,13 +14,14 @@
 #' @return No value is returned, the tables are saved in the git repository.
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom assertthat has_name
 #' @importFrom dplyr arrange bind_rows left_join
 #' @importFrom git2r add branches checkout commit pull push repository
 #' @importFrom DBI dbDisconnect dbReadTable
-#' @importFrom frictionless add_resource create_schema get_schema read_package
-#'   read_resource remove_resource resources write_package
+#' @importFrom frictionless add_resource create_schema schema read_package
+#'   read_resource remove_resource resource_names write_package
 #' @importFrom purrr imap
 #' @importFrom readxl excel_sheets read_xlsx
 #'
@@ -30,7 +33,7 @@
 #' path_to_forresdat <- "xxx/forresdat"
 #' # if you don't have a local clone yet, make it:
 #' git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' # add path to metadata here
@@ -48,11 +51,11 @@
 #' )
 #' }
 #'
-from_access_to_forresdat <-
-  function(
-    database, tables, repo_path, metadata_path, push = FALSE, strict = TRUE,
-    branch = "develop"
-  ) {
+from_access_to_forresdat <- function(
+  database, tables, repo_path, metadata_path, push = FALSE, strict = TRUE,
+  branch = "develop"
+) {
+
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(
@@ -70,19 +73,22 @@ from_access_to_forresdat <-
   for (tablename_fm in tables) {
     table <- dbReadTable(con, tablename_fm)
     if (has_name(table, "ID")) {
-      table <- table %>%
+      table <- table |>
         arrange(.data$ID)
     }
-    tablename_fd <-
-      gsub("^(q?)_", "\\1", tolower(gsub("([A-Z])", "_\\1", tablename_fm)))
-    if (tablename_fd %in% resources(package)) {
+    tablename_fd <- gsub("([A-Z][A-Z])", "\\1_", tablename_fm)
+    tablename_fd <- gsub(
+      "^(q?)_", "\\1",
+      tolower(gsub("([a-z])([A-Z])([a-z])", "\\1_\\2\\3", tablename_fd))
+    )
+    if (tablename_fd %in% resource_names(package)) {
       colnames_forresdat <- colnames(read_resource(package, tablename_fd))
       table <-
         compare_colnames_forresdat(
           table, tablename_fd, colnames_forresdat, strict
         )
-      schema_forresdat <- get_schema(package, tablename_fd)
-      package <- package %>%
+      schema_forresdat <- schema(package, tablename_fd)
+      package <- package |>
         remove_resource(tablename_fd)
       file.remove(file.path(repo_path, "data", paste0(tablename_fd, ".csv")))
     }
@@ -109,7 +115,7 @@ from_access_to_forresdat <-
           imap(
             schema_table$fields, ~data.frame(index = .y, name = .x[["name"]])
           )
-        ) %>%
+        ) |>
         left_join(metadata_columns, by = c("name" = "Field Name"))
       schema_table$fields <-
         imap(
@@ -132,7 +138,7 @@ from_access_to_forresdat <-
         finally = sprintf("(Error refers to table %s", tablename_fd)
       )
     }
-    package <- package %>%
+    package <- package |>
       add_resource(
         resource_name = tablename_fd,
         data = table,
@@ -140,12 +146,12 @@ from_access_to_forresdat <-
         description =
           metadata_tables[
             !is.na(metadata_tables$Table) &
-              metadata_tables$Table == tablename_fd,
+            metadata_tables$Table == tablename_fd,
           ]$Description,
         extra_info =
           metadata_tables[
             !is.na(metadata_tables$Table) &
-              metadata_tables$Table == tablename_fd,
+            metadata_tables$Table == tablename_fd,
           ]$`Extra info`,
         source_database = sub("^.*\\/(.*)\\/.*\\.\\w*$", "\\1", database)
       )

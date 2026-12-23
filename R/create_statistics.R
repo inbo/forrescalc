@@ -93,9 +93,10 @@
 #' )
 #'
 #' @export
+#' @family statistics
 #'
 #' @importFrom assertthat has_name
-#' @importFrom dplyr %>% distinct filter group_by_at left_join mutate select
+#' @importFrom dplyr distinct filter group_by_at left_join mutate select
 #' @importFrom dplyr summarise right_join ungroup vars
 #' @importFrom tidyselect all_of
 #' @importFrom tidyr nest pivot_longer pivot_wider unnest
@@ -103,18 +104,19 @@
 #' @importFrom rlang .data := sym
 #' @importFrom stats var
 #'
-create_statistics <-
-  function(
-    dataset, level = c("period", "forest_reserve"), variables,
-    include_year_range = FALSE, na_rm = FALSE,
-    interval_information =
-      suppressMessages(
-        read_csv2(system.file("extdata/class_data.csv", package = "forrescalc"))
-      )
-  ) {
+create_statistics <- function(
+  dataset, level = c("period", "forest_reserve"), variables,
+  include_year_range = FALSE, na_rm = FALSE,
+  interval_information =
+    suppressMessages(
+      read_csv2(system.file("extdata/class_data.csv", package = "forrescalc"))
+    )
+) {
 
-  if (has_name(dataset, "period") && length(unique(dataset$period)) > 1 &&
-      !"period" %in% c(level, variables)) {
+  if (
+    has_name(dataset, "period") && length(unique(dataset$period)) > 1 &&
+      !"period" %in% c(level, variables)
+  ) {
     warning(
       "Are you sure you don't want to include period in level? Your dataset has measurements in different periods." #nolint: line_length_linter
     )
@@ -134,8 +136,8 @@ create_statistics <-
           c("var_name", "var_min", "var_max", "preferred_transformation")
         )
       )
-      var_info <- interval_information %>%
-        filter(.data$var_name == variab) %>%
+      var_info <- interval_information |>
+        filter(.data$var_name == variab) |>
         distinct()
       assert_that(
         nrow(var_info) > 0,
@@ -154,7 +156,7 @@ create_statistics <-
       )
       var_min <- sym(var_info$var_min)
       var_max <- sym(var_info$var_max)
-      dataset <- dataset %>%
+      dataset <- dataset |>
         mutate(
           logaritmic = !is.na(var_info$preferred_transformation) &
             var_info$preferred_transformation == "log",
@@ -170,41 +172,47 @@ create_statistics <-
               ((log(!!var_max) - log(!!var_min + 1e-10)) / (2 * 1.96)) ^ 2,
               ((!!var_max - !!var_min) / (2 * 1.96)) ^ 2
             )
-        ) %>%
-        nest("{variab}" := c(.data$value, .data$variance, .data$logaritmic)) %>%  # nolint: object_name_linter
+        ) |>
+        nest("{variab}" := c("value", "variance", "logaritmic")) |>  # nolint: object_name_linter
         select(-!!var_min, -!!var_max)
     } else {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         mutate(
           logaritmic = FALSE,
           value = !!sym(variab),
           variance = NA
-        ) %>%
-        select(-!!sym(variab)) %>%
-        nest("{variab}" := c(.data$value, .data$variance, .data$logaritmic))  # nolint: object_name_linter
+        ) |>
+        select(-!!sym(variab)) |>
+        nest("{variab}" := c("value", "variance", "logaritmic"))  # nolint: object_name_linter
     }
   }
 
-  dataset <- dataset %>%
+  dataset <- dataset |>
     select(
       all_of(level), all_of(variables),
       "year"[include_year_range & has_name(dataset, "year")]
-    ) %>%
-    pivot_longer(cols = all_of(variables), names_to = "variable") %>%
-    unnest(cols = .data$value)
+    ) |>
+    pivot_longer(cols = all_of(variables), names_to = "variable") |>
+    unnest(cols = "value")
   if (na_rm) {
-    dataset <- dataset %>%
-      filter(!is.na(.data$value)) %>%
+    dataset <- dataset |>
+      filter(!is.na(.data$value)) |>
       right_join(
-        dataset %>%
-          select(all_of(level), "variable", "logaritmic") %>%
+        dataset |>
+          select(
+            all_of(level), "variable", "logaritmic",
+            "year"[include_year_range & has_name(dataset, "year")]
+          ) |>
           distinct(),
-        by = c(level, "variable", "logaritmic")
+        by = c(
+          level, "variable", "logaritmic",
+          "year"[include_year_range & has_name(dataset, "year")]
+        )
       )
   }
 
-  statistics <- dataset %>%
-    group_by_at(vars(c(level, "variable"))) %>%
+  statistics <- dataset |>
+    group_by_at(vars(c(all_of(level), "variable"))) |>
     summarise(
       n_obs = n(),
       mean = mean(.data$value),
@@ -214,8 +222,8 @@ create_statistics <-
       lci = .data$mean - 1.96 * sqrt(.data$variance) / sqrt(n()),
       uci = .data$mean + 1.96 * sqrt(.data$variance) / sqrt(n()),
       logaritmic = unique(.data$logaritmic)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       mean = ifelse(.data$logaritmic, exp(.data$mean), .data$mean),
       lci = ifelse(.data$logaritmic, exp(.data$lci), .data$lci),
@@ -225,13 +233,13 @@ create_statistics <-
   if (include_year_range) {
     if (has_name(dataset, "year")) {
       if (!"year" %in% level) {
-        statistics <- dataset %>%
-          group_by_at(vars(level)) %>%
+        statistics <- dataset |>
+          group_by_at(vars(all_of(level))) |>
           summarise(
             min_year = min(.data$year),
             max_year = max(.data$year)
-          ) %>%
-          ungroup() %>%
+          ) |>
+          ungroup() |>
           left_join(
             statistics,
             by = level

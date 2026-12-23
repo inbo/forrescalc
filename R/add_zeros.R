@@ -60,12 +60,14 @@
 #' @examples
 #' library(forrescalc)
 #' library(dplyr)
-#' dendro_by_plot_species <-
-#'   read_forresdat_table(tablename = "dendro_by_plot_species") %>%
-#'   select(
-#'     -year, -plottype, -starts_with("survey_"), -data_processed,
-#'     -starts_with("game_")
-#'   )
+#' dendro_by_plot_species <- read_forresdat_table(
+#'   tablename = "dendro_by_plot_species"
+#' ) |>
+#' select(
+#'   -plottype, -starts_with(c("survey_", "game", "r_", "dbh_min"))
+#'   , -contains(c("diam_min", "core_area", "year", "length"))
+#'   , -data_processed, -date_dendro, -vol_log_above40cm_m3_ha
+#' )
 #' add_zeros(
 #'   dataset = dendro_by_plot_species,
 #'   comb_vars = c("plot_id", "period", "species"),
@@ -85,20 +87,20 @@
 #' )
 #'
 #' @export
+#' @family retrieve forresdat
 #'
 #' @importFrom plyr .
 #' @importFrom assertthat assert_that has_name
-#' @importFrom dplyr %>% distinct inner_join mutate mutate_at right_join select
-#' vars
+#' @importFrom dplyr distinct inner_join mutate mutate_at right_join select
+#' @importFrom dplyr vars
 #' @importFrom tidyselect all_of matches
 #' @importFrom rlang .data ensyms
 #' @importFrom stats na.omit
 #'
-add_zeros <-
-  function(
-    dataset, comb_vars, grouping_vars, add_zero_no_na = NA,
-    remove_na_records_in_comb_vars = NA, defaults_to_na = NA
-  ) {
+add_zeros <- function(
+  dataset, comb_vars, grouping_vars, add_zero_no_na = NA,
+  remove_na_records_in_comb_vars = NA, defaults_to_na = NA
+) {
 
   assert_that(
     all(has_name(dataset, comb_vars)),
@@ -122,15 +124,14 @@ add_zeros <-
       is.logical(dataset[, add_zero_no_na]),
       msg = "variable add_zero_no_na should have a logical value (in dataset)"
     )
-    grouping_with_zeros <-
-      dataset %>%
-        select(all_of(c(grouping_vars, add_zero_no_na))) %>%
-        distinct()
+    grouping_with_zeros <- dataset |>
+      select(all_of(c(grouping_vars, add_zero_no_na))) |>
+      distinct()
     assert_that(
       nrow(grouping_with_zeros) ==
         nrow(
-          dataset %>%
-            select(all_of(grouping_vars)) %>%
+          dataset |>
+            select(all_of(grouping_vars)) |>
             distinct()
         ),
       msg =
@@ -162,38 +163,44 @@ add_zeros <-
         "variables of defaults_to_na can not be variables of add_zero_no_na, as the latter already have a value (TRUE/FALSE), while defaults_to_na is meant to fill in NA instead of 0 for 'empty' variables" #nolint: line_length_linter
     )
   }
-  if (!all(sapply(dataset %>%
-                  select(-all_of(na.omit(c(comb_vars, grouping_vars,
-                                           add_zero_no_na)))), is.numeric))) {
+  if (
+    !all(
+      sapply(
+        dataset |>
+          select(-all_of(na.omit(c(comb_vars, grouping_vars, add_zero_no_na)))),
+        is.numeric
+      )
+    )
+  ) {
     stop("All dataset columns whose names are not added to comb_vars, grouping_vars or add_zero_no_na, should be numeric")  #nolint
   }
 
   if (length(comb_vars) >= 1) {
-    complete_table <- dataset %>%
-      select(all_of(c(grouping_vars, comb_vars[1]))) %>%
+    complete_table <- dataset |>
+      select(all_of(c(grouping_vars, comb_vars[1]))) |>
       distinct()
   }
   if (!is.na(add_zero_no_na)) {
-    complete_table <- complete_table %>%
+    complete_table <- complete_table |>
       left_join(grouping_with_zeros, by = grouping_vars)
-    dataset <- dataset %>%
+    dataset <- dataset |>
       select(-all_of(add_zero_no_na))
   } else {
     add_zero_no_na <- "to_be_removed"
-    complete_table <- complete_table %>%
+    complete_table <- complete_table |>
       mutate(to_be_removed = NA)
   }
   if (length(comb_vars) > 1) {
     for (i in 2:length(comb_vars)) {
-      complete_table <- dataset %>%
-        select(all_of(c(grouping_vars, comb_vars[i]))) %>%
-        distinct() %>%
+      complete_table <- dataset |>
+        select(all_of(c(grouping_vars, comb_vars[i]))) |>
+        distinct() |>
         inner_join(complete_table, by = grouping_vars)
     }
   }
   if (!is.na(remove_na_records_in_comb_vars)) {
     for (var in remove_na_records_in_comb_vars) {
-      complete_table <- complete_table %>%
+      complete_table <- complete_table |>
         filter(!is.na(!!as.symbol(var)))
     }
   }
@@ -208,21 +215,21 @@ add_zeros <-
       )
     }
 
-  complete_table <- dataset %>%
-    mutate(ds_record = TRUE) %>%
+  complete_table <- dataset |>
+    mutate(ds_record = TRUE) |>
     right_join(
       complete_table,
       by = c(grouping_vars, comb_vars)
-    ) %>%
+    ) |>
     mutate_at(
       vars(!matches(na.omit(c(grouping_vars, comb_vars, "ds_record",
                               add_zero_no_na, defaults_to_na)))),
       ~replace_na_zero(., .data$ds_record, !!!ensyms(add_zero_no_na))
-    ) %>%
+    ) |>
     select(-"ds_record")
 
   if (add_zero_no_na == "to_be_removed") {
-    complete_table <- complete_table %>%
+    complete_table <- complete_table |>
       select(-"to_be_removed")
   }
 

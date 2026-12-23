@@ -37,9 +37,17 @@ path_to_forresdat <- "xxx/forresdat"
 git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
 
 remove_table_forresdat(
-  tables = c("qCoverHerbs", "qtotalCover"),
+  tables = c("qcover_herbs", "qtotal_cover"),
   repo_path = path_to_forresdat
 )
 }
 
 }
+\seealso{
+Other utils:
+\code{\link[=create_unique_tree_id]{create_unique_tree_id()}},
+\code{\link[=give_diamclass_5cm]{give_diamclass_5cm()}},
+\code{\link[=make_table_wide]{make_table_wide()}},
+\code{\link[=remove_last_commit_forresdat]{remove_last_commit_forresdat()}}
+}
+\concept{utils}

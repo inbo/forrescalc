@@ -30,7 +30,7 @@
 #' path_to_forresdat <- "xxx/forresdat"
 #' # if you don't have a local clone yet, make it:
 #' git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' # add path to metadata here
@@ -50,21 +50,21 @@
 #' }
 #'
 #' @export
+#' @family save
 #'
 #' @importFrom assertthat has_name
-#' @importFrom dplyr %>% across arrange bind_rows left_join
+#' @importFrom dplyr across arrange bind_rows left_join
 #' @importFrom git2r add checkout commit branches pull push repository
 #' @importFrom readxl excel_sheets read_xlsx
-#' @importFrom frictionless add_resource create_schema get_schema read_package
-#'   read_resource remove_resource resources write_package
+#' @importFrom frictionless add_resource create_schema schema read_package
+#'   read_resource remove_resource resource_names write_package
 #' @importFrom purrr imap
 #' @importFrom tidyselect all_of
 #'
-save_results_forresdat <-
-  function(
-    results, repo_path, metadata_path, push = FALSE, strict = TRUE,
-    branch = "develop"
-  ) {
+save_results_forresdat <- function(
+  results, repo_path, metadata_path, push = FALSE, strict = TRUE,
+  branch = "develop"
+) {
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(
@@ -84,16 +84,16 @@ save_results_forresdat <-
   for (tablename in names(results)) {
     table_results <- results[[tablename]]
     sorting <- sorting_max[sorting_max %in% colnames(table_results)]
-    table_results <- table_results %>%
+    table_results <- table_results |>
       arrange(across(all_of(sorting)))
-    if (tablename %in% resources(package)) {
+    if (tablename %in% resource_names(package)) {
       colnames_forresdat <- colnames(read_resource(package, tablename))
       table_results <-
         compare_colnames_forresdat(
           table_results, tablename, colnames_forresdat, strict
         )
-      schema_forresdat <- get_schema(package, tablename)
-      package <- package %>%
+      schema_forresdat <- schema(package, tablename)
+      package <- package |>
         remove_resource(tablename)
       file.remove(file.path(repo_path, "data", paste0(tablename, ".csv")))
     }
@@ -120,7 +120,7 @@ save_results_forresdat <-
           imap(
             schema_results$fields, ~data.frame(index = .y, name = .x[["name"]])
           )
-        ) %>%
+        ) |>
         left_join(metadata_columns, by = c("name" = "Field Name"))
       schema_results$fields <-
         imap(
@@ -143,7 +143,7 @@ save_results_forresdat <-
         finally = sprintf("(Error refers to table %s", tablename)
       )
     }
-    package <- package %>%
+    package <- package |>
       add_resource(
         resource_name = tablename,
         data = table_results,
@@ -161,13 +161,15 @@ save_results_forresdat <-
         height_model = attr(table_results, "heightmodels")
       )
     if (has_name(metadata_tables, "Attention")) {
-      package$resources[[which(resources(package) == tablename)]] <-
+      package$resources[[which(resource_names(package) == tablename)]] <-
         append(
-          package$resources[[which(resources(package) == tablename)]],
-          c(attention = metadata_tables[
+          package$resources[[which(resource_names(package) == tablename)]],
+          c(
+            attention = metadata_tables[
               !is.na(metadata_tables$Table) &
                 metadata_tables$Table == tablename,
-            ]$Attention),
+            ]$Attention
+          ),
           after = 9
         )
     }

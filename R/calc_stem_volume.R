@@ -23,56 +23,58 @@
 #'
 #' @importFrom readr read_csv2
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% left_join mutate select
+#' @importFrom dplyr left_join mutate select
 #'
 # nolint end
 calc_stem_volume <- function(data_stems) {
 
   check_forrescalc_version_attr(data_stems)
-  data_stems <- data_stems %>%
+  data_stems <- data_stems |>
     # (1) calculate bole volume - tariff 1 entry
     left_join(
       suppressMessages(
         read_csv2(
           system.file("extdata/tariffs1entry.csv", package = "forrescalc")
         )
-      ) %>%
+      ) |>
         select(
           -"name_nl", -"tariff_id", -"tariff_group", -"source"
         ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       perimeter = pi * .data$dbh_mm / 10,
       vol_bole_t1_m3 =
         .data$a + .data$b * .data$perimeter + .data$c * .data$perimeter ^ 2 +
         .data$d * .data$perimeter ^ 3,
-      vol_bole_t1_m3 = pmax(0, .data$vol_bole_t1_m3)
-    ) %>%
+      # vol_bole_t1/t2_m3 set to a minimum of 0.001
+      # as every bole (minimum dbh is 5 cm) has a  minimal volume
+      vol_bole_t1_m3 = pmax(0.001, .data$vol_bole_t1_m3)
+    ) |>
     select(
       -"a", -"b", -"c", -"d"
-    ) %>%
+    ) |>
     # (2) calculate crown volume - tariff 1 entry
     left_join(
       suppressMessages(
         read_csv2(
           system.file("extdata/tariffs1entry_crown.csv", package = "forrescalc")
         )
-      ) %>%
+      ) |>
         select(
           -"name_nl", -"tariff_id", -"tariff_group", -"source"
         ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       vol_crown_m3 =
         .data$a + .data$b * .data$perimeter + .data$c * .data$perimeter ^ 2 +
         .data$d * .data$perimeter ^ 3,
       vol_crown_m3 = pmax(0, .data$vol_crown_m3)
-    ) %>%
+    ) |>
     select(
       -"a", -"b", -"c", -"d"
-    ) %>%
+    ) |>
     # (3) calculate bole volume - tariff 2 entries
     left_join(
       suppressMessages(
@@ -81,66 +83,66 @@ calc_stem_volume <- function(data_stems) {
         )
       ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       perimeter_150 = (.data$perimeter - .data$a) / .data$b
-    ) %>%
+    ) |>
     select(
       -"a", -"b"
-    ) %>%
+    ) |>
     left_join(
       suppressMessages(
         read_csv2(
           system.file("extdata/tariffs2entries.csv", package = "forrescalc")
         )
-      ) %>%
+      ) |>
         select(
           -"name_nl", -"tariff_id", -"tariff_group", -"source"
         ),
       by = "species"
-    ) %>%
+    ) |>
     mutate(
       perimeter =
         ifelse(.data$formula == 3, .data$perimeter_150, .data$perimeter),
       d_cm = .data$dbh_mm / 10,
-      vol_bole_t2_m3 =
-        ifelse(
-          .data$formula %in% c(1, 3),
-          yes =
-            .data$a + .data$b * .data$perimeter +
-            .data$c * .data$perimeter ^ 2 +
-            .data$d * .data$perimeter ^ 3 +
-            .data$e * .data$calc_height_m +
-            .data$f * .data$calc_height_m * .data$perimeter +
-            .data$g * .data$calc_height_m * .data$perimeter ^ 2,
-          no =
-            1 / 1000 *
-            #spil
-            (exp(1.10597 * log(.data$calc_height_m) +
-                   1.78865 * log(.data$d_cm) - 3.07192) -
-               #Verlies
-               exp(
-                 -4.608923 * log(.data$d_cm) +
-                 3.005989 * log(.data$calc_height_m) -
-                 1.3209 * log(.data$calc_height_m) * log(.data$calc_height_m) +
-                 1.605266 * log(.data$d_cm) * log(.data$calc_height_m) +
-                 5.410272
-               )
-             )
-        ),
-      vol_bole_t2_m3 = pmax(0, .data$vol_bole_t2_m3),
+      vol_bole_t2_m3 = ifelse(
+        .data$formula %in% c(1, 3),
+        yes = .data$a + .data$b * .data$perimeter +
+          .data$c * .data$perimeter ^ 2 +
+          .data$d * .data$perimeter ^ 3 +
+          .data$e * .data$calc_height_m +
+          .data$f * .data$calc_height_m * .data$perimeter +
+          .data$g * .data$calc_height_m * .data$perimeter ^ 2,
+        no = 1 / 1000 *
+          #spil
+          (
+            exp(
+              1.10597 * log(.data$calc_height_m) +
+                1.78865 * log(.data$d_cm) - 3.07192
+            ) -
+              #Verlies
+              exp(
+                -4.608923 * log(.data$d_cm) +
+                  3.005989 * log(.data$calc_height_m) -
+                  1.3209 * log(.data$calc_height_m) * log(.data$calc_height_m) +
+                  1.605266 * log(.data$d_cm) * log(.data$calc_height_m) +
+                  5.410272
+              )
+          )
+      ),
+      vol_bole_t2_m3 = pmax(0.001, .data$vol_bole_t2_m3),
       vol_bole_m3 =
         ifelse(
           .data$ind_sht_cop == 12 & is.na(.data$vol_bole_t2_m3),
           .data$vol_bole_t1_m3,
           .data$vol_bole_t2_m3
         )
-    ) %>%
+    ) |>
     select(
       -"a", -"b", -"c", -"d", -"e", -"f", -"g",
       -"formula", -"d_cm", -"perimeter", -"perimeter_150",
       -"vol_bole_t1_m3", -"vol_bole_t2_m3"
-    ) %>%
+    ) |>
     mutate(
       # (4) volume correction for snags
       # crown volume = 0

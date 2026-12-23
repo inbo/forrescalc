@@ -38,7 +38,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -52,6 +52,7 @@
 #'   data_dendro, data_deadwood, data_shoots, height_model, plotinfo)
 #'
 #' @export
+#' @family calculate
 #'
 calculate_dendrometry <- function(data_dendro, data_deadwood, data_shoots,
                                   height_model, plotinfo) {

@@ -12,10 +12,12 @@
 #' @return No value is returned, the tables are removed from the git repository.
 #'
 #' @export
+#' @family utils
 #'
 #' @importFrom assertthat has_name
 #' @importFrom git2r add branches checkout commit pull push repository
-#' @importFrom frictionless read_package remove_resource resources write_package
+#' @importFrom frictionless read_package remove_resource resource_names
+#' @importFrom frictionless write_package
 #'
 #' @examples
 #' \dontrun{
@@ -27,13 +29,15 @@
 #' git2r::clone("https://github.com/inbo/forresdat.git", path_to_forresdat)
 #'
 #' remove_table_forresdat(
-#'   tables = c("qCoverHerbs", "qtotalCover"),
+#'   tables = c("qcover_herbs", "qtotal_cover"),
 #'   repo_path = path_to_forresdat
 #' )
 #' }
 #'
-remove_table_forresdat <-
-  function(tables, repo_path, push = FALSE, branch = "develop") {
+remove_table_forresdat <- function(
+  tables, repo_path, push = FALSE, branch = "develop"
+) {
+
   repo <- repository(repo_path)
   if (!has_name(branches(repo), branch)) {
     stop(
@@ -47,7 +51,7 @@ remove_table_forresdat <-
   pull(repo, credentials = get_cred(repo))
   package <- read_package(file.path(repo_path, "data", "datapackage.json"))
   for (tablename in tables) {
-    if (tablename %in% resources(package)) {
+    if (tablename %in% resource_names(package)) {
       package <- package |>
         remove_resource(tablename)
       file.remove(file.path(repo_path, "data", paste0(tablename, ".csv")))

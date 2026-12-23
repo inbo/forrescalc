@@ -15,7 +15,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -31,8 +31,9 @@
 #' calc_dendro_plot(data_dendro_calc, data_deadwood, plotinfo)
 #'
 #' @export
+#' @family subfunction
 #'
-#' @importFrom dplyr %>% across filter full_join group_by n_distinct mutate
+#' @importFrom dplyr across filter full_join group_by n_distinct mutate
 #'   select summarise ungroup
 #' @importFrom rlang .data
 #'
@@ -44,44 +45,43 @@ calc_dendro_plot <- function(data_dendro_calc, data_deadwood, plotinfo) {
   compare_attributes(
     data_dendro_calc, plotinfo, "data_dendro_calc", "plotinfo"
   )
-  by_plot <- data_dendro_calc %>%
+  by_plot <- data_dendro_calc |>
     mutate(
       species_alive = ifelse(.data$alive_dead == 11, .data$species, NA)
-    ) %>%
+    ) |>
     group_by(
       .data$plottype, .data$plot_id, .data$year, .data$period
-    ) %>%
+    ) |>
     summarise(
       number_of_tree_species = n_distinct(.data$species_alive, na.rm = TRUE),
       number_of_trees_ha = sum(.data$number_of_trees_alive_ha),
-      stem_number_ha =
-          sum((.data$alive_dead == 11) * .data$nr_of_stems / .data$plotarea_ha),
+      stem_number_ha = sum(.data$stem_number_alive_ha),
       basal_area_alive_m2_ha = sum(.data$basal_area_alive_m2_ha),
       basal_area_dead_m2_ha = sum(.data$basal_area_dead_m2_ha),
       vol_alive_m3_ha = sum(.data$vol_alive_m3_ha),
       vol_dead_standing_m3_ha = sum(.data$vol_dead_standing_m3_ha),
       vol_bole_alive_m3_ha = sum(.data$vol_bole_alive_m3_ha),
       vol_bole_dead_m3_ha = sum(.data$vol_bole_dead_m3_ha)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     full_join(
-      data_deadwood %>%
-        group_by(.data$plottype, .data$plot_id, .data$year, .data$period) %>%
+      data_deadwood |>
+        group_by(.data$plottype, .data$plot_id, .data$year, .data$period) |>
         summarise(
           vol_log_m3_ha = sum(.data$calc_volume_m3 / .data$plotarea_ha)
-        ) %>%
+        ) |>
         ungroup(),
       by = c("plottype", "plot_id", "year", "period")
-    ) %>%
+    ) |>
     full_join(
-      plotinfo %>%
+      plotinfo |>
         select(
           "plottype", "plot_id", year = "year_dendro", "period", "survey_trees",
           "survey_deadw"
-        ) %>%
+        ) |>
         filter(.data$survey_trees | .data$survey_deadw),
       by = c("plottype", "plot_id", "year", "period")
-    ) %>%
+    ) |>
     mutate(
       across(
         "number_of_tree_species":"vol_bole_dead_m3_ha",
@@ -96,7 +96,6 @@ calc_dendro_plot <- function(data_dendro_calc, data_deadwood, plotinfo) {
         ),
       survey_trees = NULL,
       survey_deadw = NULL,
-      vol_deadw_m3_ha = .data$vol_dead_standing_m3_ha + .data$vol_log_m3_ha,
       stems_per_tree = .data$stem_number_ha / .data$number_of_trees_ha
     )
 

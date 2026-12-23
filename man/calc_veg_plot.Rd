@@ -28,7 +28,7 @@ and will in some cases differ from the year of the spring flora survey.
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 data_vegetation <- load_data_vegetation(path_to_fieldmapdb)
@@ -36,3 +36,25 @@ data_herblayer <- load_data_herblayer(path_to_fieldmapdb)
 calc_veg_plot(data_vegetation, data_herblayer)
 
 }
+\seealso{
+Other subfunction:
+\code{\link[=calc_deadw_decay_plot]{calc_deadw_decay_plot()}},
+\code{\link[=calc_deadw_decay_plot_species]{calc_deadw_decay_plot_species()}},
+\code{\link[=calc_dendro_plot]{calc_dendro_plot()}},
+\code{\link[=calc_dendro_plot_species]{calc_dendro_plot_species()}},
+\code{\link[=calc_diam_plot]{calc_diam_plot()}},
+\code{\link[=calc_diam_plot_species]{calc_diam_plot_species()}},
+\code{\link[=calc_diam_statistics_species]{calc_diam_statistics_species()}},
+\code{\link[=calc_intact_deadwood]{calc_intact_deadwood()}},
+\code{\link[=calc_reg_core_area_height_spec]{calc_reg_core_area_height_spec()}},
+\code{\link[=calc_reg_core_area_species]{calc_reg_core_area_species()}},
+\code{\link[=calc_reg_plot]{calc_reg_plot()}},
+\code{\link[=calc_reg_plot_height]{calc_reg_plot_height()}},
+\code{\link[=calc_reg_plot_height_species]{calc_reg_plot_height_species()}},
+\code{\link[=calc_reg_plot_species]{calc_reg_plot_species()}},
+\code{\link[=calc_variables_stem_level]{calc_variables_stem_level()}},
+\code{\link[=calc_variables_tree_level]{calc_variables_tree_level()}},
+\code{\link[=calc_veg_core_area_species]{calc_veg_core_area_species()}},
+\code{\link[=compose_stem_data]{compose_stem_data()}}
+}
+\concept{subfunction}

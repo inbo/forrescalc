@@ -15,7 +15,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
@@ -28,17 +28,18 @@
 #'
 #' @return List of dataframes that are mentioned in the above description
 #'
-#' @importFrom dplyr %>% filter
+#' @importFrom dplyr filter
 #' @importFrom rlang .data
 #'
 #' @export
+#' @family calculate
 #'
 calculate_regeneration <- function(data_regeneration) {
   by_plot <- calc_reg_plot(data_regeneration)
   by_plot_height <- calc_reg_plot_height(data_regeneration)
   by_plot_species <- calc_reg_plot_species(data_regeneration)
   by_plot_height_species <- calc_reg_plot_height_species(data_regeneration)
-  data_regeneration_ca <- data_regeneration %>%
+  data_regeneration_ca <- data_regeneration |>
     filter(.data$plottype == "CA")
   by_ca_species <- calc_reg_core_area_species(data_regeneration_ca)
   by_ca_height_species <- calc_reg_core_area_height_spec(data_regeneration_ca)

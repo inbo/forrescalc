@@ -24,6 +24,7 @@
 #' }
 #'
 #' @export
+#' @family utils
 #'
 #' @importFrom git2r commits repository reset
 #'

@@ -24,8 +24,12 @@ Defaults to TRUE (yes).}
 \value{
 Dataframe with columns \code{plot_id}, \code{plottype}, \code{forest_reserve},
 \code{period}, \code{year} of dendrometric survey and information on
-(1) whether there has been a dendro, deadwood, regeneration and/or
-vegetation survey and (2) whether the data have been processed or not.
+(1) whether there has been a dendro, deadwood (whether or not using line
+intersect sampling), regeneration and/or
+vegetation survey, (2) whether the data have been processed or not and (3)
+thresholds.
+If no information on survey or data processing is recorded in the \code{Fieldmap}
+database, it is regarded as not carried out.
 }
 \description{
 This function queries the given database to retrieve additional data on plots
@@ -33,9 +37,20 @@ to save in \code{forresdat} and link with the datasets that are saved there.
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 load_plotinfo(path_to_fieldmapdb)
 
 }
+\seealso{
+Other load:
+\code{\link[=load_data_deadwood]{load_data_deadwood()}},
+\code{\link[=load_data_dendrometry]{load_data_dendrometry()}},
+\code{\link[=load_data_herblayer]{load_data_herblayer()}},
+\code{\link[=load_data_regeneration]{load_data_regeneration()}},
+\code{\link[=load_data_shoots]{load_data_shoots()}},
+\code{\link[=load_data_vegetation]{load_data_vegetation()}},
+\code{\link[=load_height_models]{load_height_models()}}
+}
+\concept{load}

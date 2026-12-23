@@ -4,8 +4,10 @@
 ^LICENSE\.md$
 ^README\.Rmd$
 ^\.Rproj\.user$
+^\.git$
 ^\.github$
 ^\.httr-oauth$
+^\.posit$
 ^\.zenodo\.json$
 ^_pkgdown.yml$
 ^_pkgdown\.yml$

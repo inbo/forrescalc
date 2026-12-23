@@ -13,13 +13,13 @@
 #' @importFrom utils packageVersion
 #'
 check_forrescalc_version_attr <- function(x) {
-    if (
-      attr(x, "forrescalc") != paste("forrescalc", packageVersion("forrescalc"))
-    ) {
-      stop(
-        "The given dataset is not calculated with the version of forrescalc that is used now, please use the same version of the package for all calculations" #nolint: line_length_linter
-      )
-    }
+  if (
+    attr(x, "forrescalc") != paste("forrescalc", packageVersion("forrescalc"))
+  ) {
+    stop(
+      "The given dataset is not calculated with the version of forrescalc that is used now, please use the same version of the package for all calculations" #nolint: line_length_linter
+    )
+  }
 
   return(attr(x, "forrescalc"))
 }

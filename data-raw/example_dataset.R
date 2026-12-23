@@ -8,39 +8,36 @@ path_to_fieldmap <- Sys.getenv("path_to_fieldmap")
 library(DBI)
 library(dplyr)
 
-query_table <-
-  function(
-    table, con = con_fm, id = "ID",
-    plot_id = "101, 11000, 21000, 141100, 204, 1005, 2006", top_x = 3
-  ) {
+query_table <- function(
+  table, con = con_fm, id = "ID",
+  plot_id = "101, 11000, 21000, 141100, 204, 1005, 2006", top_x = 3
+) {
   columns <- dbListFields(con, table)
   columns <- columns[!grepl("^FM", columns) & !grepl("^FieldStatus$", columns)]
-  filter_species <-
-    ifelse(
-      any(columns == "Species"),
-       "AND t1.Species IN (6, 7, 16, 26, 28, 87, 131, 161)",
-       ""
-    )
-  add_species <-
-    ifelse(
-      any(columns == "Species"),
-      "AND t2.Species = t1.Species",
-      ""
-    )
+  filter_species <- ifelse(
+    any(columns == "Species"),
+    "AND t1.Species IN (6, 7, 16, 26, 28, 87, 131, 161)",
+    ""
+  )
+  add_species <- ifelse(
+    any(columns == "Species"),
+    "AND t2.Species = t1.Species",
+    ""
+  )
   columns <- paste("t1.", columns, sep = "", collapse = ", ")
-  query <-
-    gsub("\\n", " ",
-         sprintf(
-           "SELECT %1$s FROM %2$s t1
-            WHERE t1.IDPlots IN (%6$s) %4$s
-            AND t1.%3$s IN (
-              SELECT DISTINCT TOP %7$s t2.%3$s FROM %2$s t2
-              WHERE t2.IDPlots = t1.IDPlots %5$s
-              ORDER BY t2.%3$s
-            );",
-           columns, table, id, filter_species, add_species, plot_id, top_x
-         )
+  query <- gsub(
+    "\\n", " ",
+    sprintf(
+      "SELECT %1$s FROM %2$s t1
+      WHERE t1.IDPlots IN (%6$s) %4$s
+      AND t1.%3$s IN (
+        SELECT DISTINCT TOP %7$s t2.%3$s FROM %2$s t2
+        WHERE t2.IDPlots = t1.IDPlots %5$s
+        ORDER BY t2.%3$s
+      );",
+      columns, table, id, filter_species, add_species, plot_id, top_x
     )
+  )
   result <- dbGetQuery(con, query)
   return(result)
 }
@@ -51,22 +48,22 @@ query_reltable <- function(table, con = con_fm, related_table, id = "ID") {
   columns <- paste("t1.", columns, sep = "", collapse = ", ")
   result <- NA
   for (plot_id in unique(related_table$IDPlots)) {
-    related_table_plot <- related_table %>%
+    related_table_plot <- related_table |>
       filter(.data$IDPlots == plot_id)
     id_values <- paste(unique(related_table_plot$ID), collapse = ", ")
-    query <-
-      gsub("\\n", " ",
-           sprintf(
-             "SELECT %1$s FROM %2$s t1
-              WHERE t1.IDPlots IN (%5$s)
-              AND t1.%3$s IN (%4$s);",
-             columns, table, id, id_values, plot_id
-           )
+    query <- gsub(
+      "\\n", " ",
+      sprintf(
+        "SELECT %1$s FROM %2$s t1
+        WHERE t1.IDPlots IN (%5$s)
+        AND t1.%3$s IN (%4$s);",
+        columns, table, id, id_values, plot_id
       )
+    )
     if (length(result) == 1 && is.na(result)) {
       result <- dbGetQuery(con, query)
     } else {
-      result <- result %>%
+      result <- result |>
         bind_rows(dbGetQuery(con, query))
     }
   }
@@ -78,11 +75,10 @@ query_reltable <- function(table, con = con_fm, related_table, id = "ID") {
 con_fm <-
   dbConnect(
     odbc::odbc(),
-    .connection_string =
-      paste0(
-        "Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=",
-        path_to_fieldmap
-      )
+    .connection_string = paste0(
+      "Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=",
+      path_to_fieldmap
+    )
   )
 
 deadwood <- query_table(table = "Deadwood")
@@ -105,7 +101,7 @@ if (nrow(deadwood_3eset) > 0) {
     )
 } else {
   deadwood_3eset_diameters <-
-    query_table("Deadwood_3eSET_Diameters", id = "IDDeadwood_3eSET") %>%
+    query_table("Deadwood_3eSET_Diameters", id = "IDDeadwood_3eSET") |>
     filter(IDDeadwood_3eSET %in% deadwood_3eset$ID)
 }
 
@@ -130,6 +126,7 @@ plots <-
 rm(columns)
 
 q_alive_dead <- dbReadTable(con_fm, "qAliveDead")
+q_alive_dead_shoots <- dbReadTable(con_fm, "qAliveDeadShoots")
 q_branch_lenght_reduction <- dbReadTable(con_fm, "qBranchLenghtReduction")
 q_brows_index <- dbReadTable(con_fm, "qBrowsIndex")
 q_cover_herbs <- dbReadTable(con_fm, "qCoverHerbs")
@@ -205,18 +202,18 @@ if (nrow(regeneration_3eset) > 0) {
 
 
 trees_1986 <- query_table("Trees_1986", plot_id = "11000")
-trees <- query_table("Trees", plot_id = "101, 21000", top_x = 10) %>%
+trees <- query_table("Trees", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(query_table("Trees", plot_id = "11000, 141100, 204, 1005, 2006"))
 trees_2eset <-
-  query_reltable("Trees_2eSET", related_table = trees, id = "Oldid") %>%
+  query_reltable("Trees_2eSET", related_table = trees, id = "Oldid") |>
   bind_rows(
-    query_table("Trees_2eSET", plot_id = "101, 21000", top_x = 10) %>%
+    query_table("Trees_2eSET", plot_id = "101, 21000", top_x = 10) |>
       filter(is.na(.data$OldID))
   )
 trees_3eset <-
-  query_reltable("Trees_3eSET", related_table = trees_2eset, id = "OldId") %>%
+  query_reltable("Trees_3eSET", related_table = trees_2eset, id = "OldId") |>
   bind_rows(
-    query_table("Trees_3eSET", plot_id = "101, 21000", top_x = 10) %>%
+    query_table("Trees_3eSET", plot_id = "101, 21000", top_x = 10) |>
       filter(is.na(.data$OldID))
   )
 
@@ -233,17 +230,17 @@ shoots_3eset <-
   )
 
 
-vegetation <- query_table("Vegetation", plot_id = "101, 21000", top_x = 10) %>%
+vegetation <- query_table("Vegetation", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(
     query_table("Vegetation", plot_id = "11000, 141100, 204, 1005, 2006")
   )
 vegetation_2eset <-
-  query_table("Vegetation_2eSet", plot_id = "101, 21000", top_x = 10) %>%
+  query_table("Vegetation_2eSet", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(
     query_table("Vegetation_2eSet", plot_id = "11000, 141100, 204, 1005, 2006")
   )
 vegetation_3eset <-
-  query_table("Vegetation_3eSet", plot_id = "101, 21000", top_x = 10) %>%
+  query_table("Vegetation_3eSet", plot_id = "101, 21000", top_x = 10) |>
   bind_rows(
     query_table("Vegetation_3eSet", plot_id = "11000, 141100, 204, 1005, 2006")
   )
@@ -251,24 +248,24 @@ vegetation_3eset <-
 herblayer <-
   query_reltable(
     "Herblayer", related_table = vegetation, id = "IDVegetation"
-  ) %>%
+  ) |>
   filter(.data$Species %in% qherbspecies240810$ID)
 herblayer_2eset <-
   query_reltable(
     "Herblayer_2eSet", related_table = vegetation_2eset,
     id = "IDVegetation_2eSet"
-  ) %>%
+  ) |>
   filter(.data$Species %in% qherbspecies240810$ID)
 if (nrow(vegetation_3eset) > 0) {
   herblayer_3eset <-
     query_reltable(
       "Herblayer_3eSet", related_table = vegetation_3eset,
       id = "IDVegetation_3eSet"
-    ) %>%
+    ) |>
     filter(.data$Species %in% qherbspecies240810$ID)
 } else {
   herblayer_3eset <-
-    query_table("Herblayer_3eSet", id = "IDVegetation_3eSet") %>%
+    query_table("Herblayer_3eSet", id = "IDVegetation_3eSet") |>
     filter(.data$Species %in% qherbspecies240810$ID)
 }
 
@@ -298,6 +295,7 @@ dbWriteTable(packagedb, "Plotdetails_2eSet", plotdetails_2eset)
 dbWriteTable(packagedb, "Plotdetails_3eSet", plotdetails_3eset)
 dbWriteTable(packagedb, "Plots", plots)
 dbWriteTable(packagedb, "qAliveDead", q_alive_dead)
+dbWriteTable(packagedb, "qAliveDeadShoots", q_alive_dead_shoots)
 dbWriteTable(packagedb, "qBranchLenghtReduction", q_branch_lenght_reduction)
 dbWriteTable(packagedb, "qBrowsIndex", q_brows_index)
 dbWriteTable(packagedb, "qCoverHerbs", q_cover_herbs)
@@ -357,25 +355,26 @@ height_models_needed <-
   compose_stem_data(
     load_data_dendrometry(path_to_fieldmapdb),
     load_data_shoots(path_to_fieldmapdb)
-  ) %>%
+  ) |>
   distinct(species, forest_reserve, period, plottype)
-height_models1 <- height_models_needed %>%
+height_models1 <- height_models_needed |>
   left_join(
     height_models_complete,
     by = c("species", "forest_reserve", "period", "plottype")
   )
-height_models2 <- height_models1 %>%
-  filter(!is.na(.data$model)) %>%
+height_models2 <- height_models1 |>
+  filter(!is.na(.data$model)) |>
   bind_rows(
-    height_models1 %>%
-      filter(is.na(.data$model)) %>%
-      select(-"model", -"P1", -"P2") %>%
+    height_models1 |>
+      filter(is.na(.data$model)) |>
+      select(-"model", -"P1", -"P2") |>
       left_join(
-        height_models_complete %>%
-          filter(is.na(.data$species)) %>%
+        height_models_complete |>
+          filter(is.na(.data$species)) |>
           select(-"species"),
         by = c("forest_reserve", "period", "plottype")
       )
   )
 write.csv2(
-  height_models2, "inst/example/database/height_models.csv", row.names = FALSE)
+  height_models2, "inst/example/database/height_models.csv", row.names = FALSE
+)

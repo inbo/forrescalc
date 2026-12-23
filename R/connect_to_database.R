@@ -1,4 +1,4 @@
-#' @title connect to fieldmap database
+#' @title connect to `Fieldmap` database
 #'
 #' @description
 #' This helper function returns a connection to the given database (path).
@@ -15,16 +15,16 @@
 #' @importFrom RSQLite SQLite
 #'
 
-connect_to_database <-
-  function(database) {
+connect_to_database <- function(database) {
 
   if (grepl(".accdb$", database) || grepl(".mdb$", database)) {
     con <-
       dbConnect(
         odbc(),
-        .connection_string =
-          paste0("Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=",
-                 database)
+        .connection_string = paste0(
+          "Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=",
+          database
+        )
       )
   } else if (grepl(".sqlite$", database)) {
     con <- dbConnect(SQLite(), database)
@@ -32,11 +32,10 @@ connect_to_database <-
     con <-
       dbConnect(
         odbc(),
-        .connection_string =
-          paste0(
-            "Driver={Firebird/InterBase(r) driver};UID=SYSDBA;PWD=masterkey; DBNAME=", #nolint: line_length_linter
-            database
-          )
+        .connection_string = paste0(
+          "Driver={Firebird/InterBase(r) driver};UID=SYSDBA;PWD=masterkey; DBNAME=", #nolint: line_length_linter
+          database
+        )
       )
   } else {
     stop(

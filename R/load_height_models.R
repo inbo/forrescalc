@@ -12,7 +12,7 @@
 #'
 #' @return Dataframe with height model data
 #'
-#' @importFrom dplyr %>% distinct mutate relocate select transmute
+#' @importFrom dplyr distinct mutate relocate select transmute
 #' @importFrom httr content GET stop_for_status
 #' @importFrom jsonlite fromJSON
 #' @importFrom rlang .data
@@ -30,16 +30,16 @@
 #' }
 #'
 #' @export
+#' @family load
 #'
 load_height_models <- function(example_dataset = FALSE) {
   if (example_dataset == TRUE) {
     height_models <-
-      suppressMessages(
-        read_csv2(
-          system.file(
-            "example/database/height_models.csv", package = "forrescalc"
-          )
-        )
+      read_csv2(
+        system.file(
+          "example/database/height_models.csv", package = "forrescalc"
+        ),
+        show_col_types = FALSE
       )
     return(height_models)
   }
@@ -51,25 +51,35 @@ load_height_models <- function(example_dataset = FALSE) {
   filelist <- unlist(lapply(content(req)$tree, "[", "path"), use.names = FALSE)
   tablelist <-
     sub("data/(.*)\\.csv", "\\1", filelist[grepl("data/.*\\.csv", filelist)])
+  invalid <- tablelist[!grepl("^HeightParams_.*_C[AP]_\\d$", tablelist)]
+  if (length(invalid) > 0) {
+    stop(
+      paste0(
+        "The following filename(s) in forresheights is (/are) invalid: ",
+        paste(invalid, collapse = ", "),
+        ". Please contact the package maintainer."
+      )
+    )
+  }
   path_to_height_models <-
     "https://raw.githubusercontent.com/inbo/forresheights/main/data/%s.csv"
   heightmodels <-
     data.frame(
       filename = tablelist
-    ) %>%
+    ) |>
     mutate(
       x = str_split(.data$filename, "_"),
       plottype = sapply(.data$x, `[`, 3),
       period = as.integer(sapply(.data$x, `[`, 4)),
       path_file = sprintf(path_to_height_models, .data$filename)
-    ) %>%
-    select(-"x") %>%
+    ) |>
+    select(-"x") |>
     mutate(
       data = map(.data$path_file, add_models)
-    ) %>%
-    unnest(cols = c("data")) %>%
-    select(-"filename", -"path_file") %>%
-    distinct() %>%
+    ) |>
+    unnest(cols = c("data")) |>
+    select(-"filename", -"path_file") |>
+    distinct() |>
     relocate("forest_reserve", .before = "plottype")
   if (nrow(heightmodels) == 0) {
     warning("No height models (.xlsx files) found on the given path.")
@@ -89,7 +99,7 @@ add_models <- function(path_file) {
   read_csv2(
     path_file, show_col_types = FALSE,
     locale = locale(decimal_mark = ",", grouping_mark = ".")
-  ) %>%
+  ) |>
     transmute(
       forest_reserve = .data$BR,
       species =

@@ -12,17 +12,18 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' check_data_vegetation(path_to_fieldmapdb)
 #' check_data_vegetation(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% across filter group_by mutate rename select ungroup
+#' @importFrom dplyr across filter group_by mutate rename select ungroup
 #' @importFrom lubridate year
 #' @importFrom tidyr pivot_longer
 #' @importFrom tidyselect contains ends_with
@@ -37,6 +38,7 @@ check_data_vegetation <- function(database, forest_reserve = "all") {
     "SELECT v.IDPlots As plot_id,
       qPlotType.Value3 AS plottype,
       pd.ForestReserve AS forest_reserve,
+      pd.Survey_Vegetation_YN AS survey_veg,
       v.ID AS subplot_id,
       v.Date AS date_,
       v.Fieldteam AS fieldteam,
@@ -59,18 +61,20 @@ check_data_vegetation <- function(database, forest_reserve = "all") {
     FROM qtotalCover;"
 
   data_vegetation <-
-    query_database(database, query_vegetation, selection = selection) %>%
+    query_database(database, query_vegetation, selection = selection) |>
     rename(date = "date_")
   con <- connect_to_database(database)
   data_totalcover <- dbGetQuery(con, query_totalcover)
   dbDisconnect(con)
 
-  incorrect_vegetation <- data_vegetation %>%
-    group_by(.data$forest_reserve, .data$period, .data$plottype) %>%
+  incorrect_vegetation <- data_vegetation |>
+    filter(.data$survey_veg == 10) |>
+    select(-"survey_veg") |>
+    group_by(.data$forest_reserve, .data$period, .data$plottype) |>
     mutate(
       forrest_reserve_date = median(.data$date)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       field_date = ifelse(is.na(.data$date), "missing", NA),
       field_date =
@@ -137,24 +141,24 @@ check_data_vegetation <- function(database, forest_reserve = "all") {
       fieldteam = as.character(.data$fieldteam),
       across(ends_with("_cover_id"), as.character),
       across(contains("soildisturbance_game"), as.character)
-    ) %>%
+    ) |>
     pivot_longer(
       cols = c(starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field),
       plottype = NULL
-    ) %>%
+    ) |>
     pivot_longer(
       cols =
         !c("plot_id", "subplot_id", "period", "aberrant_field", "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
-    filter(.data$aberrant_field == .data$varname) %>%
+    ) |>
+    filter(.data$aberrant_field == .data$varname) |>
     select(-"varname")
 
   return(incorrect_vegetation)

@@ -11,17 +11,18 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' check_data_plots(path_to_fieldmapdb)
 #' check_data_plots(path_to_fieldmapdb, forest_reserve = "Everzwijnbad")
 #'
 #' @export
+#' @family check
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% distinct filter mutate select
+#' @importFrom dplyr distinct filter mutate select
 #' @importFrom tidyr pivot_longer
 #'
 check_data_plots <- function(database, forest_reserve = "all") {
@@ -41,15 +42,15 @@ check_data_plots <- function(database, forest_reserve = "all") {
     "SELECT ID as plottype_id
     FROM qPlotType;"
 
-  data_plots <- query_database(database, query_plots, selection = selection) %>%
-    select(-"period") %>%
+  data_plots <- query_database(database, query_plots, selection = selection) |>
+    select(-"period") |>
     distinct()
 
   con <- connect_to_database(database)
   data_plottype <- dbGetQuery(con, query_plottype)
   dbDisconnect(con)
 
-  incorrect_plots <- data_plots %>%
+  incorrect_plots <- data_plots |>
     mutate(
       field_plottype_id = ifelse(is.na(.data$plottype_id), "missing", NA),
       field_plottype_id =
@@ -59,22 +60,22 @@ check_data_plots <- function(database, forest_reserve = "all") {
           "not in lookuplist",
           .data$field_plottype_id
         )
-    ) %>%
+    ) |>
     pivot_longer(
       cols = c(starts_with("field_")),
       names_to = "aberrant_field",
       values_to = "anomaly",
       values_drop_na = TRUE
-    ) %>%
+    ) |>
     mutate(
       aberrant_field = gsub("^field_", "", .data$aberrant_field)
-    ) %>%
+    ) |>
     pivot_longer(
       cols = !c("plot_id", "aberrant_field", "anomaly"),
       names_to = "varname",
       values_to = "aberrant_value"
-    ) %>%
-    filter(.data$aberrant_field == .data$varname) %>%
+    ) |>
+    filter(.data$aberrant_field == .data$varname) |>
     select(-"varname")
 
   return(incorrect_plots)

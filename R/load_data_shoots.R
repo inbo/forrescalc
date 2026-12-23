@@ -13,15 +13,16 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' load_data_shoots(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
-#' @importFrom dplyr %>% bind_rows mutate
+#' @importFrom dplyr bind_rows mutate
 #' @importFrom utils packageVersion
 #'
 load_data_shoots <- function(database, extra_variables = FALSE) {
@@ -44,6 +45,7 @@ load_data_shoots <- function(database, extra_variables = FALSE) {
       Shoots.ID AS shoot_measure_id,
       Shoots.DBH_mm AS dbh_mm,
       Shoots.Height_m AS height_m,
+      Shoots.AliveDeadShoots AS alive_dead_shoots,
       Shoots.IntactSnag AS intact_snag,
       Shoots.DecayStage_Shoots AS decaystage %4$s
     FROM Shoots%2$s Shoots;"
@@ -55,25 +57,26 @@ load_data_shoots <- function(database, extra_variables = FALSE) {
       Shoots.ID AS shoot_measure_id,
       Shoots.DBH_mm AS dbh_mm,
       Shoots.Height_m AS height_m,
+      Shoots.AliveDeadShoots AS alive_dead_shoots,
       Shoots.IntactSnag AS intact_snag,
       Shoots.DecayStage_Shoots AS decaystage
     FROM Shoots_1986 Shoots;"
 
   con <- connect_to_database(database)
-  shoots_1986 <- dbGetQuery(con, query_shoots_1986) %>%
+  shoots_1986 <- dbGetQuery(con, query_shoots_1986) |>
     mutate(period = 0)
   dbDisconnect(con)
 
   data_shoots <- query_database(database, query_shoots, add_fields = add_fields)
 
   if (nrow(shoots_1986) > 0) {
-    data_shoots <- data_shoots %>%
+    data_shoots <- data_shoots |>
       bind_rows(
         shoots_1986
       )
   }
 
-  data_shoots <- data_shoots %>%
+  data_shoots <- data_shoots |>
     mutate(
       intact_snag = ifelse(is.na(.data$intact_snag), 11, .data$intact_snag)
     )

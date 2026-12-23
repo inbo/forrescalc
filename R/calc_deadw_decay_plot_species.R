@@ -11,7 +11,7 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -27,27 +27,33 @@
 #' calc_deadw_decay_plot_species(plotinfo, data_deadwood, data_dendro_calc)
 #'
 #' @export
+#' @family subfunction
 #'
-#' @importFrom dplyr %>% group_by select summarise ungroup
+#' @importFrom dplyr group_by select summarise ungroup
 #' @importFrom rlang .data
 #'
-calc_deadw_decay_plot_species <-
-  function(plotinfo, data_deadwood = NA, data_dendro_calc = NA) {
+calc_deadw_decay_plot_species <- function(
+  plotinfo, data_deadwood = NA, data_dendro_calc = NA
+) {
 
   if (is.data.frame(data_deadwood)) {
     attributes_dw <-
       compare_attributes(
         plotinfo, data_deadwood, "plotinfo", "data_deadwood"
       )
-    by_decay_plot_species_log <- data_deadwood %>%
+    by_decay_plot_species_log <- data_deadwood |>
       group_by(
         .data$plottype, .data$plot_id, .data$year, .data$period, .data$species,
         .data$decaystage
-      ) %>%
+      ) |>
       summarise(
         vol_log_m3_ha = sum(.data$calc_volume_m3 / .data$plotarea_ha)
-      ) %>%
-      ungroup()
+      ) |>
+      ungroup() |>
+      filter(
+        !((is.na(.data$decaystage) | .data$decaystage == 16)
+          & .data$vol_log_m3_ha == 0)
+      )
   }
 
   if (is.data.frame(data_dendro_calc)) {
@@ -55,28 +61,32 @@ calc_deadw_decay_plot_species <-
       compare_attributes(
         plotinfo, data_dendro_calc, "plotinfo", "data_dendro_calc"
       )
-    by_decay_plot_species_standing <- data_dendro_calc %>%
+    by_decay_plot_species_standing <- data_dendro_calc |>
       group_by(
         .data$plottype, .data$plot_id, .data$year, .data$period, .data$species,
         .data$decaystage
-      ) %>%
+      ) |>
       summarise(
         vol_dead_standing_m3_ha = sum(.data$vol_dead_standing_m3_ha),
         vol_bole_dead_m3_ha = sum(.data$vol_bole_dead_m3_ha)
-      ) %>%
-      ungroup()
+      ) |>
+      ungroup() |>
+      filter(
+        !((is.na(.data$decaystage) | .data$decaystage == 16)
+          & .data$vol_dead_standing_m3_ha == 0)
+      )
   }
 
   if (is.data.frame(data_deadwood)) {
     if (is.data.frame(data_dendro_calc)) {
-      by_decay_plot_species <- by_decay_plot_species_standing %>%
+      by_decay_plot_species <- by_decay_plot_species_standing |>
         full_join(
           by_decay_plot_species_log,
           by =
             c("plottype", "plot_id", "year", "period", "species", "decaystage")
         )
     } else {
-      by_decay_plot_species <- by_decay_plot_species_log %>%
+      by_decay_plot_species <- by_decay_plot_species_log |>
         mutate(
           vol_dead_standing_m3_ha = NA,
           vol_bole_dead_m3_ha = NA
@@ -85,7 +95,7 @@ calc_deadw_decay_plot_species <-
     attributes <- attributes_dw
   } else {
     if (is.data.frame(data_dendro_calc)) {
-      by_decay_plot_species <- by_decay_plot_species_standing %>%
+      by_decay_plot_species <- by_decay_plot_species_standing |>
         mutate(
           vol_log_m3_ha = NA
         )
@@ -96,31 +106,31 @@ calc_deadw_decay_plot_species <-
   }
 
   if (is.data.frame(by_decay_plot_species)) {
-    by_decay_plot_species <- plotinfo %>%
+    by_decay_plot_species <- plotinfo |>
       select(
         "plottype", "plot_id", year = "year_dendro", "period", "survey_trees",
         "survey_deadw"
-      ) %>%
+      ) |>
       left_join(
         by_decay_plot_species, by = c("plottype", "plot_id", "year", "period")
-      ) %>%
-      filter(.data$survey_trees | .data$survey_deadw) %>%
+      ) |>
+      filter(.data$survey_trees | .data$survey_deadw) |>
       mutate(
         vol_log_m3_ha =
           ifelse(
-            is.na(.data$vol_log_m3_ha) & .data$survey_trees,
+            is.na(.data$vol_log_m3_ha) & .data$survey_deadw,
             0,
             .data$vol_log_m3_ha
           ),
         vol_dead_standing_m3_ha =
           ifelse(
-            is.na(.data$vol_dead_standing_m3_ha) & .data$survey_deadw,
+            is.na(.data$vol_dead_standing_m3_ha) & .data$survey_trees,
             0,
             .data$vol_dead_standing_m3_ha
           ),
         vol_bole_dead_m3_ha =
           ifelse(
-            is.na(.data$vol_bole_dead_m3_ha) & .data$survey_deadw,
+            is.na(.data$vol_bole_dead_m3_ha) & .data$survey_trees,
             0,
             .data$vol_bole_dead_m3_ha
           ),

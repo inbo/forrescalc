@@ -28,8 +28,8 @@ from 2 different periods in different columns.
 \examples{
 library(forrescalc)
 library(dplyr)
-table_long <- read_forresdat_table(tablename = "dendro_by_plot_species") \%>\%
-  filter(plot_id < 110) \%>\%
+table_long <- read_forresdat_table(tablename = "dendro_by_plot_species") |>
+  filter(plot_id < 110) |>
   select(plot_id, species, period, number_of_trees_ha, vol_alive_m3_ha)
 table_wide <-
   make_table_wide(
@@ -44,3 +44,11 @@ table_wide <-
                   columns_for_comparison = c("vol_alive_m3_ha"))
 
 }
+\seealso{
+Other utils:
+\code{\link[=create_unique_tree_id]{create_unique_tree_id()}},
+\code{\link[=give_diamclass_5cm]{give_diamclass_5cm()}},
+\code{\link[=remove_last_commit_forresdat]{remove_last_commit_forresdat()}},
+\code{\link[=remove_table_forresdat]{remove_table_forresdat()}}
+}
+\concept{utils}

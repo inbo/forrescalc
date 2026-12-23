@@ -22,22 +22,25 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' load_data_dendrometry(path_to_fieldmapdb)
 #'
 #' @export
+#' @family load
 #'
 #' @importFrom rlang .data
-#' @importFrom dplyr %>% mutate
+#' @importFrom dplyr mutate
 #' @importFrom lubridate month year
 #' @importFrom DBI dbDisconnect dbGetQuery
 #' @importFrom utils packageVersion
 #'
-load_data_dendrometry <-
-  function(database, plottype = NA, forest_reserve = NA,
-           extra_variables = FALSE, processed = TRUE) {
+load_data_dendrometry <- function(
+  database, plottype = NA, forest_reserve = NA, extra_variables = FALSE,
+  processed = TRUE
+) {
+
   selection <-
     translate_input_to_selectquery(
       database = database, plottype = plottype, forest_reserve = forest_reserve,
@@ -53,10 +56,8 @@ load_data_dendrometry <-
         Trees.Remark AS remark, Trees.CommonRemark AS common_remark",
       ""
     )
-  # in the below query, 'default values for columns are added to set the columns
-  # in the correct order, they are overwritten later in the R script
   query_dendro <-
-      "SELECT pd.ForestReserve AS forest_reserve,
+    "SELECT pd.ForestReserve AS forest_reserve,
         Plots.ID AS plot_id,
         qPlotType.Value3 AS plottype,
         99 AS period,
@@ -64,7 +65,6 @@ load_data_dendrometry <-
         pd.Date_Dendro_%1$deSet AS date_dendro,
         IIf(Plots.Area_ha IS NULL, Plots.Area_m2 / 10000, Plots.Area_ha)
           AS totalplotarea_ha,
-        0.0 AS plotarea_ha,
         Trees.ID AS tree_measure_id,
         Trees.OldID AS old_id,
         Trees.Species AS species,
@@ -75,16 +75,12 @@ load_data_dendrometry <-
         Trees.IntactSnag AS intact_snag,
         Trees.IndShtCop AS ind_sht_cop,
         Trees.DecayStage AS decaystage,
-        Trees.TreeNumber AS nr_of_stems,
-        0 AS dbh_class_5cm,
         cvr.Value3 AS crown_volume_reduction,
         blr.Value3 AS branch_length_reduction %4$s,
-        0 AS subcircle,
-        0.0 AS subcirclearea_ha,
         pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
-        pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3,
+        pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3_alive,
         pd.TresHoldDBH_Trees_A3_dead AS dbh_min_a3_dead,
-        pd.TresHoldDBH_Trees_A4_alive AS dbh_min_a4,
+        pd.TresHoldDBH_Trees_A4_alive AS dbh_min_a4_alive,
         pd.TresHoldDBH_Trees_A4_dead AS dbh_min_a4_dead,
         pd.TresHoldDBH_Trees_CoreArea_alive AS dbh_min_core_area,
         pd.TresHoldDBH_Trees_CoreArea_dead AS dbh_min_core_area_dead,
@@ -108,7 +104,6 @@ load_data_dendrometry <-
         pd.Date_Dendro_1986 AS date_dendro,
         IIf(Plots.Area_ha IS NULL, Plots.Area_m2 / 10000, Plots.Area_ha)
           AS totalplotarea_ha,
-        0.0 AS plotarea_ha,
         Trees.ID AS tree_measure_id,
         Trees.OldID AS old_id,
         Trees.Species AS species,
@@ -119,16 +114,12 @@ load_data_dendrometry <-
         Trees.IntactSnag AS intact_snag,
         Trees.IndShtCop AS ind_sht_cop,
         Trees.DecayStage AS decaystage,
-        Trees.TreeNumber AS nr_of_stems,
-        0 AS dbh_class_5cm,
         cvr.Value3 AS crown_volume_reduction,
         blr.Value3 AS branch_length_reduction %2$s,
-        0 AS subcircle,
-        0.0 AS subcirclearea_ha,
         pd.rA1 AS r_A1, pd.rA2 AS r_A2, pd.rA3 AS r_A3, pd.rA4 AS r_A4,
-        pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3,
+        pd.TresHoldDBH_Trees_A3_alive AS dbh_min_a3_alive,
         pd.TresHoldDBH_Trees_A3_dead AS dbh_min_a3_dead,
-        pd.TresHoldDBH_Trees_A4_alive AS dbh_min_a4,
+        pd.TresHoldDBH_Trees_A4_alive AS dbh_min_a4_alive,
         pd.TresHoldDBH_Trees_A4_dead AS dbh_min_a4_dead,
         pd.TresHoldDBH_Trees_CoreArea_alive AS dbh_min_core_area,
         pd.TresHoldDBH_Trees_CoreArea_dead AS dbh_min_core_area_dead,
@@ -145,10 +136,10 @@ load_data_dendrometry <-
     )
 
   con <- connect_to_database(database)
-  dendro_1986 <- dbGetQuery(con, query_dendro_1986) %>%
+  dendro_1986 <- dbGetQuery(con, query_dendro_1986) |>
     mutate(period = 0L)
   if (inherits(con, "SQLiteConnection")) {
-    dendro_1986 <- dendro_1986 %>%
+    dendro_1986 <- dendro_1986 |>
       mutate(
         date_dendro = as.POSIXct(.data$date_dendro, origin = "1970-01-01")
       )
@@ -159,56 +150,15 @@ load_data_dendrometry <-
     query_database(database, query_dendro,
                    selection = selection, add_fields = add_fields)
   if (nrow(dendro_1986) > 0) {
-    data_dendro <- data_dendro %>%
+    data_dendro <- data_dendro |>
       bind_rows(
         dendro_1986
       )
   }
-  data_dendro <- data_dendro %>%
+  data_dendro <- data_dendro |>
     mutate(
       year =
-        as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5)),
-      subcircle =
-        ifelse(
-          .data$alive_dead == 11 & .data$dbh_mm >= .data$dbh_min_a4,
-          "A4",
-          ifelse(
-            .data$alive_dead == 12 & .data$dbh_mm >= .data$dbh_min_a4_dead,
-            "A4",
-            "A3"
-          )
-        ),
-      subcirclearea_ha =
-        ifelse(
-          .data$subcircle == "A4",
-          (pi * .data$r_A4 ^ 2) / 10000,
-          (pi * .data$r_A3 ^ 2) / 10000
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CP",
-          .data$subcirclearea_ha,
-          NA
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CA",
-          (.data$length_core_area_m * .data$width_core_area_m) / 10000,
-          .data$plotarea_ha
-        ),
-      plotarea_ha =
-        ifelse(
-          .data$plottype == "CA" & is.na(.data$plotarea_ha),
-          .data$core_area_ha,
-          .data$plotarea_ha
-        ),
-      plotarea_ha =
-        ifelse(
-          is.na(.data$plotarea_ha),
-          .data$totalplotarea_ha,
-          .data$plotarea_ha
-        ),
-      dbh_class_5cm = give_diamclass_5cm(.data$dbh_mm)
+        as.integer(year(.data$date_dendro) - (month(.data$date_dendro) < 5))
     )
 
   attr(data_dendro, "database") <-

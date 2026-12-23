@@ -25,25 +25,26 @@
 #'
 #' @examples
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #' data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
 #' calc_reg_plot_species(data_regeneration)
 #'
 #' @export
+#' @family subfunction
 #'
-#' @importFrom dplyr %>% distinct filter group_by mutate n_distinct
+#' @importFrom dplyr distinct filter group_by mutate n_distinct
 #'   select summarise ungroup
 #' @importFrom rlang .data
 #'
 calc_reg_plot_species <- function(data_regeneration) {
   check_forrescalc_version_attr(data_regeneration)
-  no_subcircle <- data_regeneration %>%
+  no_subcircle <- data_regeneration |>
     filter(
       is.na(.data$subcircle),
       .data$nr_of_regeneration != 0
-    ) %>%
+    ) |>
     distinct(.data$plot_id)
   if (nrow(no_subcircle) > 0) {
     warning(
@@ -53,15 +54,15 @@ calc_reg_plot_species <- function(data_regeneration) {
       )
     )
   }
-  unique_plotarea_ha <- data_regeneration %>%
+  unique_plotarea_ha <- data_regeneration |>
     group_by(
       .data$plot_id, .data$year, .data$period, .data$subplot_id, .data$subcircle
-    ) %>%
+    ) |>
     summarise(
       n_plotarea_ha = n_distinct(.data$plotarea_ha),
       n_plottype = n_distinct(.data$plottype)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     filter(.data$n_plotarea_ha > 1 | .data$n_plottype > 1)
   if (nrow(unique_plotarea_ha) > 0) {
     warning(
@@ -71,7 +72,7 @@ calc_reg_plot_species <- function(data_regeneration) {
       )
     )
   }
-  by_plot <- data_regeneration %>%
+  by_plot <- data_regeneration |>
     mutate(
       plotarea_ha = ifelse(.data$plottype == "CA", 0.01, .data$plotarea_ha),
       min_number_established =
@@ -98,11 +99,11 @@ calc_reg_plot_species <- function(data_regeneration) {
       rubbing_damage_seedlings =
         ifelse(is.na(.data$subcircle) | .data$subcircle == "A1",
                .data$rubbing_damage_number, NA)
-    ) %>%
+    ) |>
     group_by(
       .data$plottype, .data$plot_id, .data$subplot_id, .data$period, .data$year,
       .data$species
-    ) %>%
+    ) |>
     summarise(
       plotarea_a1_ha = min(.data$plotarea_ha),
       plotarea_a2_ha = max(.data$plotarea_ha),
@@ -127,8 +128,8 @@ calc_reg_plot_species <- function(data_regeneration) {
       not_na_rubbing_seedlings = sum(!is.na(.data$rubbing_damage_seedlings)),
       approx_nr_established = sum(.data$approx_nr_established, na.rm = TRUE),
       approx_nr_seedlings = sum(.data$approx_nr_seedlings, na.rm = TRUE)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     mutate(
       mean_number_established = .data$established_interval$sum,
       lci_number_established = .data$established_interval$lci,
@@ -195,72 +196,82 @@ calc_reg_plot_species <- function(data_regeneration) {
       rubbing_damage_nr_seedlings_ha =
         .data$rubbing_damage_nr_seedlings / .data$plotarea_a1_ha,
       # correction for NA due to plotarea_a1_ha or plotarea_a2_ha = 0
-      approx_nr_established_ha =
-        ifelse(is.na(.data$approx_nr_established_ha)
-               & .data$approx_nr_seedlings_ha > 0
-               , 0
-               , .data$approx_nr_established_ha),
-      approx_nr_seedlings_ha =
-        ifelse(is.na(.data$approx_nr_seedlings_ha)
-               & .data$approx_nr_established_ha > 0
-               , 0
-               , .data$approx_nr_seedlings_ha),
-      mean_number_established_ha =
-        ifelse(is.na(.data$mean_number_established_ha)
-               & .data$mean_number_seedlings_ha > 0
-               , 0
-               , .data$mean_number_established_ha),
-     lci_number_established_ha =
-       ifelse(is.na(.data$lci_number_established_ha)
-              & .data$mean_number_seedlings_ha > 0
-              , 0
-              , .data$lci_number_established_ha),
-     uci_number_established_ha =
-       ifelse(is.na(.data$uci_number_established_ha)
-              & .data$mean_number_seedlings_ha > 0
-              , 0
-              , .data$uci_number_established_ha),
-     mean_number_seedlings_ha =
-       ifelse(is.na(.data$mean_number_seedlings_ha)
-              & .data$mean_number_established_ha > 0
-              , 0
-              , .data$mean_number_seedlings_ha),
-     lci_number_seedlings_ha =
-       ifelse(is.na(.data$lci_number_seedlings_ha)
-              & .data$mean_number_established_ha > 0
-              , 0
-              , .data$lci_number_seedlings_ha),
-     uci_number_seedlings_ha =
-       ifelse(is.na(.data$uci_number_seedlings_ha)
-              & .data$mean_number_established_ha > 0
-              , 0
-              , .data$uci_number_seedlings_ha),
-     # percentage rubbing
-     approx_rubbing_damage_perc_established = pmin(
-       .data$rubbing_damage_nr_established * 100 /
-         .data$approx_nr_established, 100),
-     approx_rubbing_damage_perc_seedlings = pmin(
-       .data$rubbing_damage_nr_seedlings * 100 /
-         .data$approx_nr_seedlings, 100),
-     mean_rubbing_damage_perc_established =
-       .data$rubbing_damage_nr_established * 100 /
-       .data$mean_number_established,
-     lci_rubbing_damage_perc_established =
-       .data$rubbing_damage_nr_established * 100 /
-       .data$uci_number_established,
-     uci_rubbing_damage_perc_established =
-       .data$rubbing_damage_nr_established * 100 /
-       .data$lci_number_established,
-     mean_rubbing_damage_perc_seedlings =
-       .data$rubbing_damage_nr_seedlings * 100 /
-       .data$mean_number_seedlings,
-     lci_rubbing_damage_perc_seedlings =
-       .data$rubbing_damage_nr_seedlings * 100 /
-       .data$uci_number_seedlings,
-     uci_rubbing_damage_perc_seedlings =
-       .data$rubbing_damage_nr_seedlings * 100 /
-       .data$lci_number_seedlings
-    ) %>%
+      approx_nr_established_ha = ifelse(
+        is.na(.data$approx_nr_established_ha) &
+          .data$approx_nr_seedlings_ha > 0,
+        0,
+        .data$approx_nr_established_ha
+      ),
+      approx_nr_seedlings_ha = ifelse(
+        is.na(.data$approx_nr_seedlings_ha) &
+          .data$approx_nr_established_ha > 0,
+        0,
+        .data$approx_nr_seedlings_ha
+      ),
+      mean_number_established_ha = ifelse(
+        is.na(.data$mean_number_established_ha) &
+          .data$mean_number_seedlings_ha > 0,
+        0,
+        .data$mean_number_established_ha
+      ),
+      lci_number_established_ha = ifelse(
+        is.na(.data$lci_number_established_ha) &
+          .data$mean_number_seedlings_ha > 0,
+        0,
+        .data$lci_number_established_ha
+      ),
+      uci_number_established_ha = ifelse(
+        is.na(.data$uci_number_established_ha) &
+          .data$mean_number_seedlings_ha > 0,
+        0,
+        .data$uci_number_established_ha
+      ),
+      mean_number_seedlings_ha = ifelse(
+        is.na(.data$mean_number_seedlings_ha) &
+          .data$mean_number_established_ha > 0,
+        0,
+        .data$mean_number_seedlings_ha
+      ),
+      lci_number_seedlings_ha = ifelse(
+        is.na(.data$lci_number_seedlings_ha) &
+          .data$mean_number_established_ha > 0,
+        0,
+        .data$lci_number_seedlings_ha
+      ),
+      uci_number_seedlings_ha = ifelse(
+        is.na(.data$uci_number_seedlings_ha) &
+          .data$mean_number_established_ha > 0,
+        0,
+        .data$uci_number_seedlings_ha
+      ),
+      # percentage rubbing
+      approx_rubbing_damage_perc_established = pmin(
+        .data$rubbing_damage_nr_established * 100 /
+          .data$approx_nr_established, 100
+      ),
+      approx_rubbing_damage_perc_seedlings = pmin(
+        .data$rubbing_damage_nr_seedlings * 100 /
+          .data$approx_nr_seedlings, 100
+      ),
+      mean_rubbing_damage_perc_established =
+        .data$rubbing_damage_nr_established * 100 /
+        .data$mean_number_established,
+      lci_rubbing_damage_perc_established =
+        .data$rubbing_damage_nr_established * 100 /
+        .data$uci_number_established,
+      uci_rubbing_damage_perc_established =
+        .data$rubbing_damage_nr_established * 100 /
+        .data$lci_number_established,
+      mean_rubbing_damage_perc_seedlings =
+        .data$rubbing_damage_nr_seedlings * 100 /
+        .data$mean_number_seedlings,
+      lci_rubbing_damage_perc_seedlings =
+        .data$rubbing_damage_nr_seedlings * 100 /
+        .data$uci_number_seedlings,
+      uci_rubbing_damage_perc_seedlings =
+        .data$rubbing_damage_nr_seedlings * 100 /
+        .data$lci_number_seedlings
+    ) |>
     select(
       "plottype", "plot_id", "subplot_id", "period", "year", "species",
       "approx_nr_established_ha", "approx_nr_seedlings_ha",

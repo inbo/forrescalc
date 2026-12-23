@@ -13,30 +13,31 @@
 #'
 #' @noRd
 #'
-translate_input_to_selectquery <-
-  function(database, plottype, forest_reserve, processed, survey_name) {
-    if (!is.na(plottype)) {
-      check_input(plottype, database, "qPlotType", "Value3")
-      selection <-
-        paste0(" WHERE qPlotType.Value3 in ('", plottype, "')")
-    } else {
-      selection <- ""
-    }
-    if (!is.na(forest_reserve)) {
-      check_input(
-        forest_reserve, database, "PlotDetails_1eSet", "ForestReserve",
-        "PlotDetails_2eSet"
-      )
-      selection <- ifelse(selection == "", "WHERE", paste(selection, "AND"))
-      selection <-
-        paste0(selection, " pd.ForestReserve in ('", forest_reserve, "')")
-    }
-    assert_that(is.logical(processed))
-    if (processed) {
-      selection <- ifelse(selection == "", "WHERE", paste(selection, "AND"))
-      selection <-
-        paste0(selection, " pd.DataProcessed_YN = 10 AND pd.", survey_name,
-               " = 10")
-    }
-    return(selection)
+translate_input_to_selectquery <- function(
+  database, plottype, forest_reserve, processed, survey_name
+) {
+  if (!is.na(plottype)) {
+    check_input(plottype, database, "qPlotType", "Value3")
+    selection <-
+      paste0(" WHERE qPlotType.Value3 in ('", plottype, "')")
+  } else {
+    selection <- ""
+  }
+  if (!is.na(forest_reserve)) {
+    check_input(
+      forest_reserve, database, "PlotDetails_1eSet", "ForestReserve",
+      "PlotDetails_2eSet"
+    )
+    selection <- ifelse(selection == "", "WHERE", paste(selection, "AND"))
+    selection <-
+      paste0(selection, " pd.ForestReserve in ('", forest_reserve, "')")
+  }
+  assert_that(is.logical(processed))
+  if (processed) {
+    selection <- ifelse(selection == "", "WHERE", paste(selection, "AND"))
+    selection <-
+      paste0(selection, " pd.DataProcessed_YN = 10 AND pd.", survey_name,
+             " = 10")
+  }
+  return(selection)
 }

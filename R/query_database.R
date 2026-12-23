@@ -1,4 +1,4 @@
-#' @title query all periods from fieldmap database
+#' @title query all periods from `Fieldmap` database
 #'
 #' @description
 #' This helper function retrieves data of all periods from the given database
@@ -28,14 +28,15 @@
 #' @noRd
 #'
 #' @importFrom DBI dbDisconnect dbGetQuery
-#' @importFrom dplyr %>% across bind_rows mutate
+#' @importFrom dplyr across bind_rows mutate
 #' @importFrom rlang .data
 #' @importFrom tidyselect starts_with
 #'
 
-query_database <-
-  function(database, query, selection = "", add_fields = "", conjunction = "",
-           n_periods = 3L) {
+query_database <- function(
+  database, query, selection = "", add_fields = "", conjunction = "",
+  n_periods = 3L
+) {
 
   #code to avoid warning in sprintf due to absence of %x in string
   present <- regmatches(query, gregexec("\\%(\\d)\\$[d|s]", query))[[1]][2, ]
@@ -52,7 +53,7 @@ query_database <-
     dbGetQuery(
       con,
       sprintf(query, n_corr, "", selection, add_fields, conjunction)
-    ) %>%
+    ) |>
     mutate(
       period = 1L
     )
@@ -67,13 +68,13 @@ query_database <-
           sprintf(
             query, n_corr, n_eset, selection, add_fields, conjunction
           )
-        ) %>%
-          mutate(
-            period = n
-          )
+        ) |>
+        mutate(
+          period = n
+        )
       if (nrow(data_period_n) > 0) {
         if (nrow(dataset) > 0) {
-          dataset <- dataset %>%
+          dataset <- dataset |>
             bind_rows(data_period_n)
         } else {
           dataset <- data_period_n
@@ -83,7 +84,7 @@ query_database <-
   }
 
   if (inherits(con, "SQLiteConnection")) {
-    dataset <- dataset %>%
+    dataset <- dataset |>
       mutate(
         across(starts_with("date_"), ~ as.POSIXct(.x, origin = "1970-01-01"))
       )

@@ -10,6 +10,8 @@
 #' `add_zeros()`.
 #' To load table `plotinfo`, set argument `join_plotinfo = FALSE`.
 #'
+#' @inheritParams read_forresdat
+#'
 #' @param tablename name of the table that should be read
 #' @param join_plotinfo should table `plotinfo` be joined to the chosen table to
 #' add columns `forest_reserve`, `survey_dendro`/`deadw`/`reg`/`veg` (TRUE or
@@ -36,25 +38,36 @@
 #' attr(data_dendro, "forresdat")
 #'
 #' @export
+#' @family retrieve forresdat
 #'
 #' @importFrom assertthat assert_that has_name
 #' @importFrom dplyr select
-#' @importFrom frictionless read_package resources
+#' @importFrom frictionless read_package resource_names
 #' @importFrom readr read_csv
 #'
-read_forresdat_table <-
-  function(tablename, join_plotinfo = TRUE, plottype = c("CP", "CA", "all")) {
+read_forresdat_table <- function(
+  tablename, join_plotinfo = TRUE, plottype = c("CP", "CA", "all"),
+  git_ref_type = c("release", "branch", "commit"), git_reference = "latest"
+) {
+
   assert_that(is.logical(join_plotinfo))
   var_plottype <- match.arg(plottype)
-  path_to_forresdat <- download_forresdat()
+  git_ref_type <- match.arg(git_ref_type)
+  path_to_forresdat <-
+    download_forresdat(
+      git_ref_type = git_ref_type, git_reference = git_reference
+    )
   datapackage <- read_package(file.path(path_to_forresdat, "datapackage.json"))
   assert_that(
-    tablename %in% resources(datapackage),
+    tablename %in% resource_names(datapackage),
     msg = sprintf("table %s is not present in forresdat", tablename)
   )
-  dataset <- read_csv(file.path(path_to_forresdat, paste0(tablename, ".csv")))
+  dataset <- read_csv(
+    file.path(path_to_forresdat, paste0(tablename, ".csv")),
+    show_col_types = FALSE
+  )
   if (has_name(dataset, "plottype") && var_plottype != "all") {
-    dataset <- dataset %>%
+    dataset <- dataset |>
       filter(.data$plottype == var_plottype)
   } else {
     if (var_plottype != "all") {
@@ -73,19 +86,25 @@ read_forresdat_table <-
         "No column 'plot_id' in the requested table, please add 'join_plotinfo = FALSE'" #nolint: line_length_linter
     )
     if (has_name(dataset, "plottype")) {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         select(-"plottype")
     }
     if (has_name(dataset, "period")) {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         left_join(
-          read_csv(file.path(path_to_forresdat, "plotinfo.csv")),
+          read_csv(
+            file.path(path_to_forresdat, "plotinfo.csv"),
+            show_col_types = FALSE
+          ),
           by = c("plot_id", "period")
         )
     } else {
-      dataset <- dataset %>%
+      dataset <- dataset |>
         left_join(
-          read_csv(file.path(path_to_forresdat, "plotinfo.csv")),
+          read_csv(
+            file.path(path_to_forresdat, "plotinfo.csv"),
+            show_col_types = FALSE
+          ),
           by = "plot_id"
         )
     }
@@ -93,7 +112,7 @@ read_forresdat_table <-
   warning("The dataset only contains presence data and lacks zero observations (except for 1 observation per plot_id and period to indicate that observations are done).  Please use function add_zeros() to add zero observations when needed.") #nolint: line_length_linter
 
   attr(dataset, "forresdat") <-
-    paste("forresdat release", attr(path_to_forresdat, "version"))
+    paste("forresdat", attr(path_to_forresdat, "version"))
 
   return(dataset)
 }

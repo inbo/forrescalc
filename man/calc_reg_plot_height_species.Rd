@@ -27,10 +27,32 @@ For core area plots, these variables are calculated for each subplot.
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 data_regeneration <- load_data_regeneration(path_to_fieldmapdb)
 calc_reg_plot_height_species(data_regeneration)
 
 }
+\seealso{
+Other subfunction:
+\code{\link[=calc_deadw_decay_plot]{calc_deadw_decay_plot()}},
+\code{\link[=calc_deadw_decay_plot_species]{calc_deadw_decay_plot_species()}},
+\code{\link[=calc_dendro_plot]{calc_dendro_plot()}},
+\code{\link[=calc_dendro_plot_species]{calc_dendro_plot_species()}},
+\code{\link[=calc_diam_plot]{calc_diam_plot()}},
+\code{\link[=calc_diam_plot_species]{calc_diam_plot_species()}},
+\code{\link[=calc_diam_statistics_species]{calc_diam_statistics_species()}},
+\code{\link[=calc_intact_deadwood]{calc_intact_deadwood()}},
+\code{\link[=calc_reg_core_area_height_spec]{calc_reg_core_area_height_spec()}},
+\code{\link[=calc_reg_core_area_species]{calc_reg_core_area_species()}},
+\code{\link[=calc_reg_plot]{calc_reg_plot()}},
+\code{\link[=calc_reg_plot_height]{calc_reg_plot_height()}},
+\code{\link[=calc_reg_plot_species]{calc_reg_plot_species()}},
+\code{\link[=calc_variables_stem_level]{calc_variables_stem_level()}},
+\code{\link[=calc_variables_tree_level]{calc_variables_tree_level()}},
+\code{\link[=calc_veg_core_area_species]{calc_veg_core_area_species()}},
+\code{\link[=calc_veg_plot]{calc_veg_plot()}},
+\code{\link[=compose_stem_data]{compose_stem_data()}}
+}
+\concept{subfunction}

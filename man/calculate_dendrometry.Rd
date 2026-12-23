@@ -57,7 +57,7 @@ and it makes aggregations of volume data on logs on the levels of
 }
 \examples{
 library(forrescalc)
-# (add path to your own fieldmap database here)
+# (add path to your own `Fieldmap` database here)
 path_to_fieldmapdb <-
   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 
@@ -71,3 +71,9 @@ calculate_dendrometry(
   data_dendro, data_deadwood, data_shoots, height_model, plotinfo)
 
 }
+\seealso{
+Other calculate:
+\code{\link[=calculate_regeneration]{calculate_regeneration()}},
+\code{\link[=calculate_vegetation]{calculate_vegetation()}}
+}
+\concept{calculate}

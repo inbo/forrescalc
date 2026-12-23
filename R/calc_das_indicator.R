@@ -20,7 +20,7 @@
 #' @examples
 #' \dontrun{
 #' library(forrescalc)
-#' # (add path to your own fieldmap database here)
+#' # (add path to your own `Fieldmap` database here)
 #' path_to_fieldmapdb <-
 #'   system.file("example/database/mdb_bosres.sqlite", package = "forrescalc")
 #'
@@ -37,19 +37,19 @@
 #' @noRd
 #'
 #' @importFrom assertthat assert_that
-#' @importFrom dplyr %>% distinct filter group_by inner_join left_join mutate n
-#' select summarise ungroup
+#' @importFrom dplyr distinct filter group_by inner_join left_join mutate n
+#' @importFrom dplyr select summarise ungroup
 #' @importFrom readr read_delim
 #' @importFrom rlang .data
 #' @importFrom tidyr pivot_wider
 #'
 calc_das_indicator <- function(data_dendro_calc, na_rm = FALSE) {
   #only consider living trees
-  data_dendro_calc <- data_dendro_calc %>%
+  data_dendro_calc <- data_dendro_calc |>
     filter(.data$alive_dead == 11)
 
   if (na_rm) {
-    data_dendro_calc <- data_dendro_calc %>%
+    data_dendro_calc <- data_dendro_calc |>
       filter(
         !is.na(.data$dbh_mm),
         !is.na(.data$basal_area_alive_m2_ha)
@@ -66,66 +66,65 @@ calc_das_indicator <- function(data_dendro_calc, na_rm = FALSE) {
   )
 
   #select relevant plots
-  das_reserve <- data_dendro_calc %>%
+  das_reserve <- data_dendro_calc |>
     select_for_das_indicator(grouping_vars = c("forest_reserve", "year",
-                                               "period")) %>%
+                                               "period")) |>
     inner_join(data_dendro_calc, by = c("forest_reserve", "year"
-                                        , "period")) %>%
+                                        , "period")) |>
     select_for_das_indicator(grouping_vars = c("plot_id", "year"
-                                               , "period")) %>%
+                                               , "period")) |>
     inner_join(
-      data_dendro_calc %>%
-        select("plot_id", "forest_reserve") %>%
+      data_dendro_calc |>
+        select("plot_id", "forest_reserve") |>
         distinct(),
       by = c("plot_id")
-    ) %>%
-    group_by(.data$forest_reserve, .data$period, .data$year) %>%
+    ) |>
+    group_by(.data$forest_reserve, .data$period, .data$year) |>
     mutate(
       n_plots = n()
-    ) %>%
-    ungroup() %>%
-    filter(.data$n_plots >= 12) %>%
+    ) |>
+    ungroup() |>
+    filter(.data$n_plots >= 12) |>
     #add data again to selected plots and calculate difference in basal area
     # proportion
     inner_join(data_dendro_calc, by = c("forest_reserve", "plot_id", "year"
-                                        , "period")) %>%
+                                        , "period")) |>
     left_join(
       read_delim(
         system.file("extdata/das_tree_groups.csv", package = "forrescalc"),
         delim = ";", col_types = "cd"
       ),
       by = "species"
-    ) %>%
+    ) |>
     group_by(.data$forest_reserve, .data$period, .data$year, .data$group,
-             .data$plot_id) %>%
+             .data$plot_id) |>
     summarise(
       basal_area_m2_ha = sum(.data$basal_area_alive_m2_ha)
-    ) %>%
-    ungroup() %>%
-    group_by(.data$forest_reserve, .data$period, .data$year, .data$group) %>%
+    ) |>
+    ungroup() |>
+    group_by(.data$forest_reserve, .data$period, .data$year, .data$group) |>
     summarise(
       basal_area_m2_ha = mean(.data$basal_area_m2_ha)
-    ) %>%
-    ungroup() %>%
-    group_by(.data$forest_reserve, .data$period, .data$year) %>%
+    ) |>
+    ungroup() |>
+    group_by(.data$forest_reserve, .data$period, .data$year) |>
     mutate(
       basal_area_proportion =
         .data$basal_area_m2_ha / sum(.data$basal_area_m2_ha)
-    ) %>%
-    ungroup() %>%
+    ) |>
+    ungroup() |>
     pivot_wider(
       names_from = .data$period,
       values_from = c("year", "basal_area_m2_ha", "basal_area_proportion")
-    ) %>%
-    group_by(.data$forest_reserve) %>%
+    ) |>
+    group_by(.data$forest_reserve) |>
     mutate(
-      d_res =
-        (sum(.data$basal_area_m2_ha_2) / sum(.data$basal_area_m2_ha_1)) ^
-           (1 / (.data$year_2 - .data$year_1)) - 1,
+      d_res = (sum(.data$basal_area_m2_ha_2) / sum(.data$basal_area_m2_ha_1)) ^
+        (1 / (.data$year_2 - .data$year_1)) - 1,
       d_group =
         (.data$basal_area_proportion_2 / .data$basal_area_proportion_1) ^
-           (1 / (.data$year_2 - .data$year_1)) - 1
-    ) %>%
+        (1 / (.data$year_2 - .data$year_1)) - 1
+    ) |>
     ungroup()
 
   return(das_reserve)
